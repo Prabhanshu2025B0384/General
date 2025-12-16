@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 4.0)
 project(CPP)
-
 set(CMAKE_CXX_STANDARD 20)
-
 add_executable(CPP main.cpp)
+add_executable(CPP2 program2.cpp)
+add_executable(CPP3 program3.cpp)
+add_executable(CPP4 program4.cpp)
+add_executable(CPP5 program5.cpp)
 
+add_executable(CPP6 program6.cpp)

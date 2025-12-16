@@ -1,6 +1,4 @@
-
 import java.util.Arrays;
-
 public class selectionsort{
     public static void main(String[] args){
         int[] a={3,1,5,3,2};

@@ -1,5 +1,5 @@
 #include <iostream>
-double getTotal(double prices[], int size);
+double getTotal(const double prices[], int size);
 int main()
 {
     double prices[] = {49.99, 15.05, 75, 9.99};
@@ -8,7 +8,7 @@ int main()
     std::cout << "The total is: $" << total;
     return 0;
 }
-double getTotal(double prices[], int size)
+double getTotal(const double prices[], int size)
 {
     double total = 0;
     for(int i = 0; i < size; i++){

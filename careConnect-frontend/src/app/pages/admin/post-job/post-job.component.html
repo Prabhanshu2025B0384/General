@@ -1,0 +1,612 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-post-job" routerLinkActive="active">
+          <i class="bi bi-briefcase-fill"></i> Post Job
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-applications" routerLinkActive="active">
+          <i class="bi bi-file-person-fill"></i> Applications
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-compliance" routerLinkActive="active">
+          <i class="bi bi-shield-check"></i> Compliance
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-credentialing" routerLinkActive="active">
+          <i class="bi bi-award-fill"></i> Credentialing
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-team" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-analytics" routerLinkActive="active">
+          <i class="bi bi-bar-chart-fill"></i> Analytics
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-supervisor" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Supervisor
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="page-title">Jobs</h4>
+        <p class="page-subtitle">Post new jobs and manage your existing listings</p>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="pj-tab-row mb-4">
+      <button class="pj-tab" [class.pj-tab-active]="activeTab === 'post'" (click)="activeTab = 'post'">
+        <i class="bi bi-plus-circle me-1"></i> Post New Job
+      </button>
+      <button class="pj-tab" [class.pj-tab-active]="activeTab === 'jobs'" (click)="activeTab = 'jobs'">
+        <i class="bi bi-briefcase me-1"></i> My Jobs
+        <span class="pj-tab-count" *ngIf="myJobs.length > 0">{{ myJobs.length }}</span>
+      </button>
+      <button class="pj-tab" [class.pj-tab-active]="activeTab === 'salary'"
+              (click)="activeTab = 'salary'; loadSalaryData()">
+        <i class="bi bi-cash-coin me-1"></i> Nurse Salary
+      </button>
+    </div>
+
+    <!-- SUCCESS / ERROR TOAST -->
+    <div *ngIf="successMsg" class="toast-success mb-4">
+      <i class="bi bi-check-circle-fill me-2"></i> {{ successMsg }}
+    </div>
+    <div *ngIf="errorMsg" class="toast-error mb-4">
+      <i class="bi bi-x-circle-fill me-2"></i> {{ errorMsg }}
+    </div>
+
+    <form [formGroup]="jobForm" (ngSubmit)="onSubmit()" *ngIf="activeTab === 'post'">
+      <div class="row g-4">
+
+        <!-- LEFT COLUMN -->
+        <div class="col-md-8">
+
+          <!-- Job Details -->
+          <div class="form-card mb-4">
+            <div class="form-card-title"><i class="bi bi-briefcase me-2"></i>Job Details</div>
+            <div class="row g-3">
+
+              <!-- 1. Department -->
+              <div class="col-md-6">
+                <label class="field-label">Department *</label>
+                <select class="field-input" formControlName="department"
+                        [class.input-err]="f['department'].touched && f['department'].invalid"
+                        (change)="onDepartmentChange($any($event.target).value)">
+                  <option value="">Select department</option>
+                  <option *ngFor="let d of DEPARTMENTS" [value]="d">{{ d }}</option>
+                </select>
+                <small class="err" *ngIf="f['department'].touched && f['department'].hasError('required')">Please select a department.</small>
+              </div>
+
+              <!-- 2. Job Title (enabled after department) -->
+              <div class="col-md-6">
+                <label class="field-label">Job Title *</label>
+                <select class="field-input" formControlName="jobTitle"
+                        [class.input-err]="f['jobTitle'].touched && f['jobTitle'].invalid"
+                        [attr.disabled]="jobTitles.length === 0 ? true : null"
+                        (change)="onTitleChange($any($event.target).value)">
+                  <option value="">{{ jobTitles.length ? 'Select job title' : 'Select department first' }}</option>
+                  <option *ngFor="let t of jobTitles" [value]="t">{{ t }}</option>
+                </select>
+                <small class="err" *ngIf="f['jobTitle'].touched && f['jobTitle'].hasError('required')">Please select a job title.</small>
+              </div>
+
+              <!-- 2b. Other Title input -->
+              <div class="col-12" *ngIf="showOtherTitle">
+                <label class="field-label">Specify Job Title * <small style="color:#9ab8b0;">(max 20 characters)</small></label>
+                <input class="field-input" formControlName="jobTitleOther"
+                       placeholder="Enter custom job title" maxlength="20"
+                       [class.input-err]="f['jobTitleOther'].touched && f['jobTitleOther'].invalid">
+                <small class="err" *ngIf="f['jobTitleOther'].touched && f['jobTitleOther'].hasError('required')">Please specify the job title.</small>
+                <small class="err" *ngIf="f['jobTitleOther'].touched && f['jobTitleOther'].hasError('minlength')">Minimum 3 characters.</small>
+                <small class="err" *ngIf="f['jobTitleOther'].touched && f['jobTitleOther'].hasError('maxlength')">Job title must not exceed 20 characters.</small>
+                <small class="err" *ngIf="f['jobTitleOther'].touched && f['jobTitleOther'].hasError('pattern')">Only letters, spaces and hyphens allowed.</small>
+              </div>
+
+              <!-- 3. Number of Openings -->
+              <div class="col-md-6">
+                <label class="field-label">Number of Openings *</label>
+                <select class="field-input" formControlName="openings"
+                        [class.input-err]="f['openings'].touched && f['openings'].invalid">
+                  <option value="">Select openings</option>
+                  <option *ngFor="let n of OPENINGS_OPTIONS" [value]="n">{{ n }}</option>
+                </select>
+                <small class="err" *ngIf="f['openings'].touched && f['openings'].hasError('required')">Please select number of openings.</small>
+              </div>
+
+              <!-- 4. Job Type -->
+              <div class="col-md-6">
+                <label class="field-label">Job Type *</label>
+                <select class="field-input" formControlName="jobType"
+                        [class.input-err]="f['jobType'].touched && f['jobType'].invalid">
+                  <option value="">Select type</option>
+                  <option value="PERMANENT">Permanent</option>
+                  <option value="TEMPORARY">Temporary</option>
+                  <option value="CONTRACT">Contract</option>
+                  <option value="EMERGENCY">Emergency</option>
+                </select>
+                <small class="err" *ngIf="f['jobType'].touched && f['jobType'].hasError('required')">Job type is required.</small>
+              </div>
+
+              <!-- 5. Patient Population -->
+              <div class="col-md-6">
+                <label class="field-label">Patient Population *</label>
+                <select class="field-input" formControlName="patientPopulation"
+                        [class.input-err]="f['patientPopulation'].touched && f['patientPopulation'].invalid">
+                  <option value="">Select patient type</option>
+                  <option *ngFor="let p of PATIENT_POPULATION_OPTIONS" [value]="p">{{ p }}</option>
+                </select>
+                <small class="err" *ngIf="f['patientPopulation'].touched && f['patientPopulation'].hasError('required')">Please select patient population.</small>
+              </div>
+
+              <!-- 5b. Location (auto-filled) -->
+              <div class="col-md-6">
+                <label class="field-label">Location</label>
+                <input class="field-input" formControlName="location" readonly
+                       style="background:#f4faf5;color:#4e6e68;cursor:not-allowed;">
+                <small class="text-muted" style="font-size:0.75rem;">
+                  <i class="bi bi-geo-alt-fill me-1" style="color:#1aa37a;"></i>Auto-filled from your organization's address.
+                </small>
+              </div>
+
+              <!-- 6. Required Specialization → enables description -->
+              <div class="col-12">
+                <label class="field-label">Required Specialization *</label>
+                <select class="field-input" formControlName="specialization"
+                        [class.input-err]="f['specialization'].touched && f['specialization'].invalid"
+                        (change)="onSpecChange($any($event.target).value)">
+                  <option value="">Select specialization</option>
+                  <option *ngFor="let s of SPECIALIZATIONS" [value]="s">{{ s }}</option>
+                </select>
+                <small class="err" *ngIf="f['specialization'].touched && f['specialization'].hasError('required')">Specialization is required.</small>
+              </div>
+
+              <!-- 7. Job Description (enabled only after specialization) -->
+              <div class="col-12">
+                <label class="field-label">
+                  Job Description *
+                  <small style="color:#9ab8b0;font-weight:400;">
+                    {{ f['specialization'].value ? '(min 10, max 100 characters)' : '— select specialization first' }}
+                  </small>
+                </label>
+                <textarea class="field-input" rows="3" formControlName="description"
+                          placeholder="Describe key responsibilities and requirements…" maxlength="100"
+                          [class.input-err]="f['description'].touched && f['description'].invalid"></textarea>
+                <div class="d-flex justify-content-between align-items-start">
+                  <div>
+                    <small class="err" *ngIf="f['description'].touched && f['description'].hasError('required')">Description is required.</small>
+                    <small class="err" *ngIf="f['description'].touched && f['description'].hasError('minlength')">Minimum 10 characters required.</small>
+                    <small class="err" *ngIf="f['description'].touched && f['description'].hasError('maxlength')">Description must not exceed 100 characters.</small>
+                    <small class="err" *ngIf="f['description'].touched && f['description'].hasError('pattern')">Only letters, numbers, spaces, and basic punctuation ( , . / - ( ) & ! ? : ; ' ) are allowed.</small>
+                  </div>
+                  <small class="text-muted" style="font-size:0.72rem;white-space:nowrap;">{{ descLen }}/100</small>
+                </div>
+              </div>
+
+              <!-- 8. Working Conditions -->
+              <div class="col-12">
+                <label class="field-label">Working Conditions <small style="color:#9ab8b0;font-weight:400;">(optional)</small></label>
+                <select class="field-input" formControlName="workingConditions">
+                  <option value="">Select working conditions</option>
+                  <option *ngFor="let w of WORKING_CONDITIONS_OPTIONS" [value]="w">{{ w }}</option>
+                </select>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Benefits -->
+          <div class="form-card mb-4">
+            <div class="form-card-title"><i class="bi bi-gift me-2"></i>Benefits Offered <small style="font-size:0.78rem;font-weight:400;color:#8aaba4;">(select all that apply)</small></div>
+            <div class="d-flex flex-wrap gap-2">
+              <div *ngFor="let b of BENEFITS_OPTIONS"
+                   class="benefit-chip"
+                   [class.benefit-chip-active]="selectedBenefits.has(b)"
+                   (click)="toggleBenefit(b)">
+                <i class="bi me-1" [class]="selectedBenefits.has(b) ? 'bi-check-circle-fill' : 'bi-circle'"></i>{{ b }}
+              </div>
+            </div>
+            <small class="text-muted mt-2 d-block" style="font-size:0.75rem;" *ngIf="selectedBenefits.size === 0">No benefits selected — nurses will see "Not specified".</small>
+            <small class="text-muted mt-2 d-block" style="font-size:0.75rem;color:#1aa37a;" *ngIf="selectedBenefits.size > 0">
+              Selected: {{ selectedBenefits.size }} benefit{{ selectedBenefits.size !== 1 ? 's' : '' }}
+            </small>
+          </div>
+
+          <!-- Salary -->
+          <div class="form-card mb-4">
+            <div class="form-card-title"><i class="bi bi-currency-rupee me-2"></i>Salary<span style="font-size:0.78rem;font-weight:400;color:#8aaba4;">
+               (min - ₹25,000)</span></div>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="field-label">Salary (₹/month)</label>
+                <input type="number" class="field-input" formControlName="salaryMin"
+                       placeholder="e.g., 35000" min="10000" max="200000"
+                       [class.input-err]="f['salaryMin'].dirty && f['salaryMin'].invalid">
+                <small class="err" *ngIf="f['salaryMin'].dirty && f['salaryMin'].hasError('min')">Minimum salary is ₹10,000.</small>
+                <small class="err" *ngIf="f['salaryMin'].dirty && f['salaryMin'].hasError('max')">Maximum allowed is ₹2,00,000.</small>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-md-4">
+
+          <!-- Shift Details -->
+          <div class="form-card mb-4">
+            <div class="form-card-title"><i class="bi bi-clock me-2"></i>Shift Details</div>
+            <label class="field-label">Shift *</label>
+            <select class="field-input" formControlName="shiftDetails"
+                    [class.input-err]="f['shiftDetails'].touched && f['shiftDetails'].invalid">
+              <option value="">Select shift</option>
+              <option *ngFor="let s of SHIFT_OPTIONS" [value]="s">{{ s }}</option>
+            </select>
+            <small class="err" *ngIf="f['shiftDetails'].touched && f['shiftDetails'].hasError('required')">Please select a shift.</small>
+          </div>
+
+          <!-- Priority & Deadline -->
+          <div class="form-card mb-4">
+            <div class="form-card-title"><i class="bi bi-flag me-2"></i>Priority & Deadline</div>
+            <div class="mb-3">
+              <label class="field-label">Priority *</label>
+              <div class="d-flex gap-2 flex-wrap mt-1">
+                <label class="priority-pill" [class.active-normal]="jobForm.value.priority === 'Normal'">
+                  <input type="radio" formControlName="priority" value="Normal"> Normal
+                </label>
+                <label class="priority-pill" [class.active-urgent]="jobForm.value.priority === 'Urgent'">
+                  <input type="radio" formControlName="priority" value="Urgent"> Urgent
+                </label>
+                <label class="priority-pill" [class.active-critical]="jobForm.value.priority === 'Critical'">
+                  <input type="radio" formControlName="priority" value="Critical"> Critical
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="field-label">Application Deadline *</label>
+              <input type="datetime-local" class="field-input" formControlName="deadline"
+                     [min]="minDeadline + 'T00:00'"
+                     [class.input-err]="f['deadline'].touched && f['deadline'].invalid">
+              <small class="err" *ngIf="f['deadline'].touched && f['deadline'].hasError('required')">Deadline is required.</small>
+            </div>
+          </div>
+
+          <!-- Emergency Posting -->
+          <div class="form-card emerg-card" [class.emerg-card-active]="jobForm.value.isEmergency">
+
+            <!-- Header -->
+            <div class="emerg-card-hdr">
+              <div class="emerg-card-icon" [class.emerg-card-icon-on]="jobForm.value.isEmergency">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+              </div>
+              <div class="flex-grow-1">
+                <div class="emerg-card-title">Emergency Posting</div>
+                <div class="emerg-card-sub">Instantly notify all nurses who opted in for emergency assignments</div>
+              </div>
+            </div>
+
+            <!-- Toggle -->
+            <label class="emerg-toggle-row" [class.emerg-toggle-row-on]="jobForm.value.isEmergency">
+              <input type="checkbox" formControlName="isEmergency" style="display:none;">
+              <div class="emerg-toggle-track" [class.emerg-track-on]="jobForm.value.isEmergency">
+                <div class="emerg-toggle-thumb"></div>
+              </div>
+              <span class="emerg-toggle-label">
+                {{ jobForm.value.isEmergency ? '🚨 Emergency — Nurses will be notified immediately' : 'Mark this job as Emergency' }}
+              </span>
+            </label>
+
+            <!-- Contact field — shown only when emergency ON -->
+            <div *ngIf="jobForm.value.isEmergency" class="emerg-contact-section">
+              <label class="field-label mt-3">
+                Emergency Contact Number <span style="color:#c0392b;">*</span>
+                <span style="font-size:0.72rem;color:#9ab8b0;font-weight:400;margin-left:8px;">Nurses will call this directly</span>
+              </label>
+
+              <div class="emerg-phone-row">
+                <!-- Country Code -->
+                <select class="emerg-code-select field-input" formControlName="emergencyCountryCode">
+                  <option *ngFor="let cc of EMERGENCY_COUNTRY_CODES" [value]="cc.code">{{ cc.label }}</option>
+                </select>
+
+                <!-- 10-digit number -->
+                <div class="emerg-phone-wrap flex-grow-1">
+                  <input class="field-input"
+                         formControlName="emergencyPhone"
+                         inputmode="numeric"
+                         maxlength="10"
+                         placeholder="9876543210"
+                         (keydown)="blockEmergencyNonDigit($event)"
+                         [class.input-err]="f['emergencyPhone'].touched && f['emergencyPhone'].invalid">
+                  <span class="emerg-phone-counter"
+                        [class.counter-ok]="emergencyPhoneLen === 10"
+                        [class.counter-err]="emergencyPhoneLen > 0 && emergencyPhoneLen < 10">
+                    {{ emergencyPhoneLen }}/10
+                  </span>
+                </div>
+              </div>
+
+              <small class="err" *ngIf="f['emergencyPhone'].touched && f['emergencyPhone'].hasError('required')">
+                Contact number is required for emergency postings.
+              </small>
+              <small class="err" *ngIf="f['emergencyPhone'].touched && f['emergencyPhone'].hasError('pattern')">
+                Must be exactly 10 digits, starting with 6, 7, 8, or 9. No letters or special characters.
+              </small>
+
+              <div class="emerg-info-note mt-2">
+                <i class="bi bi-info-circle me-1"></i>
+                Nurses who opt in for emergencies will see this number on the job card and can call immediately.
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Submit -->
+          <div class="form-card">
+            <button type="submit" class="btn-post w-100" [disabled]="jobForm.invalid || isPosting">
+              <span *ngIf="!isPosting"><i class="bi bi-send-fill me-2"></i>Post Job</span>
+              <span *ngIf="isPosting"><span class="btn-spinner me-2"></span>Posting…</span>
+            </button>
+            <button type="button" class="btn-cancel-sm w-100 mt-2"
+                    (click)="jobForm.reset({priority:'Normal'}); jobTitles=[]; showOtherTitle=false; jobForm.get('description')?.disable()">
+              Clear Form
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </form>
+
+    <!-- ===== MY JOBS TAB ===== -->
+    <div *ngIf="activeTab === 'jobs'">
+
+      <!-- Loading -->
+      <div *ngIf="isLoadingJobs" class="text-center py-5 text-muted">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="mt-2">Loading jobs…</p>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="!isLoadingJobs && myJobs.length === 0" class="form-card text-center py-5 text-muted">
+        <i class="bi bi-briefcase fs-1 d-block mb-3" style="color:#c8ddd8;"></i>
+        <h6 style="color:#7a9e98;">No jobs posted yet</h6>
+        <p style="font-size:0.85rem;">Switch to the "Post New Job" tab to create your first listing.</p>
+      </div>
+
+      <!-- Jobs list -->
+      <div *ngIf="!isLoadingJobs && myJobs.length > 0">
+        <div *ngFor="let job of myJobs" class="job-row">
+          <div class="job-row-left">
+            <div class="job-title-row">
+              <span class="job-title-text">{{ job.jobTitle }}</span>
+              <span class="job-status-badge" [ngClass]="getStatusClass(job.status)">{{ job.status | titlecase }}</span>
+            </div>
+            <div class="job-meta">
+              <span><i class="bi bi-building me-1"></i>{{ job.department }}</span>
+              <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+              <span><i class="bi bi-heart-pulse me-1"></i>{{ job.specialization }}</span>
+              <span *ngIf="job.patientPopulation"><i class="bi bi-people me-1"></i>{{ job.patientPopulation }}</span>
+              <span *ngIf="job.openings != null"><i class="bi bi-person-check me-1"></i>{{ job.openings }} opening{{ job.openings !== 1 ? 's' : '' }} left</span>
+              <span><i class="bi bi-clock me-1"></i>{{ job.shiftDetails }}</span>
+              <span *ngIf="job.benefits"><i class="bi bi-gift me-1"></i>{{ benefitsLabel(job) }}</span>
+              <span><i class="bi bi-calendar3 me-1"></i>Deadline: {{ job.deadline | date:'medium' }}</span>
+            </div>
+          </div>
+          <div class="job-row-actions">
+            <button *ngIf="job.status === 'ACTIVE'" class="btn-job-action btn-close-job"
+                    (click)="updateStatus(job, 'CLOSED')">
+              <i class="bi bi-x-circle me-1"></i>Close
+            </button>
+            <button *ngIf="job.status === 'CLOSED'" class="btn-job-action btn-reopen-job"
+                    (click)="updateStatus(job, 'ACTIVE')">
+              <i class="bi bi-arrow-repeat me-1"></i>Reopen
+            </button>
+            <button class="btn-job-action btn-delete-job" (click)="deleteJob(job.id)">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ===== SALARY TAB ===== -->
+    <div *ngIf="activeTab === 'salary'">
+
+      <div class="row g-4">
+
+        <!-- LEFT: Hired nurses list -->
+        <div class="col-md-5">
+          <div class="form-card">
+            <div class="form-card-title"><i class="bi bi-people-fill me-2"></i>Hired Nurses</div>
+
+            <div *ngIf="isLoadingSalary" class="text-center py-3">
+              <div class="spinner-border spinner-border-sm text-success"></div>
+              <span class="ms-2 text-muted small">Loading…</span>
+            </div>
+
+            <div *ngIf="!isLoadingSalary && hiredNurses.length === 0" class="text-center py-4 text-muted small">
+              <i class="bi bi-person-x fs-2 d-block mb-2" style="color:#c8ddd8;"></i>
+              No approved nurses yet. Approve applications first.
+            </div>
+
+            <div *ngFor="let nurse of hiredNurses" class="salary-nurse-card"
+                 [class.salary-nurse-selected]="selectedNurse?.nurseId === nurse.nurseId"
+                 (click)="selectNurseForSalary(nurse)">
+              <div class="sn-avatar">{{ nurse.nurseName?.charAt(0)?.toUpperCase() || 'N' }}</div>
+              <div class="sn-info">
+                <div class="sn-name">{{ nurse.nurseName }}</div>
+                <div class="sn-meta">{{ nurse.nurseSpecialization || 'General Nursing' }}</div>
+                <div class="sn-job">{{ nurse.jobTitle }}</div>
+                <!-- Bank details indicator -->
+                <div class="sn-bank" *ngIf="nurse.nurseBankAccount">
+                  <i class="bi bi-bank me-1"></i>{{ nurse.nurseBankAccount | slice:0:4 }}****
+                  <span *ngIf="nurse.nurseIfsc"> · {{ nurse.nurseIfsc }}</span>
+                </div>
+                <div class="sn-no-bank" *ngIf="!nurse.nurseBankAccount">
+                  <i class="bi bi-exclamation-circle me-1"></i>No bank details added
+                </div>
+              </div>
+              <i class="bi bi-chevron-right sn-arrow"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Salary form + History -->
+        <div class="col-md-7">
+
+          <!-- Salary Form -->
+          <div class="form-card mb-4" *ngIf="selectedNurse">
+            <div class="form-card-title">
+              <i class="bi bi-currency-rupee me-2"></i>
+              Process Salary — {{ selectedNurse.nurseName }}
+            </div>
+
+            <!-- Nurse bank details reminder -->
+            <div class="bank-info-box mb-3" *ngIf="selectedNurse.nurseBankAccount">
+              <i class="bi bi-bank me-2"></i>
+              Transfer to: <strong>{{ selectedNurse.nurseBankAccount }}</strong>
+              <span *ngIf="selectedNurse.nurseIfsc"> · {{ selectedNurse.nurseIfsc }}</span>
+              <span *ngIf="selectedNurse.nurseBankName"> · {{ selectedNurse.nurseBankName }}</span>
+            </div>
+            <div class="warn-info-box mb-3" *ngIf="!selectedNurse.nurseBankAccount">
+              <i class="bi bi-exclamation-triangle me-2"></i>
+              Nurse hasn't added bank details yet. Ask them to update from their Payments page.
+            </div>
+
+            <!-- Month selector -->
+            <div class="row g-3 mb-3">
+              <div class="col-12">
+                <label class="field-label">Salary Month *</label>
+                <select class="field-input" [(ngModel)]="salaryMonth">
+                  <option value="">Select month</option>
+                  <option *ngFor="let m of MONTH_OPTIONS" [value]="m">{{ m }}</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Salary components -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="field-label">Base Salary (₹) *</label>
+                <input type="number" class="field-input" [(ngModel)]="baseSalary"
+                       placeholder="e.g. 30000" min="1000">
+              </div>
+              <div class="col-md-6">
+                <label class="field-label">HRA (₹) <span style="color:#9ab8b0;font-size:0.78rem;">max ₹15,000</span></label>
+                <input type="number" class="field-input" [(ngModel)]="hra"
+                       placeholder="e.g. 5000" min="0" [max]="MAX_HRA" (change)="clampHra()">
+                <small class="err" *ngIf="+hra > MAX_HRA">Max HRA is ₹15,000.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="field-label">Travel Allowance (₹) <span style="color:#9ab8b0;font-size:0.78rem;">max ₹3,000</span></label>
+                <input type="number" class="field-input" [(ngModel)]="travelAllowance"
+                       placeholder="e.g. 1000" min="0" [max]="MAX_TA" (change)="clampTa()">
+                <small class="err" *ngIf="+travelAllowance > MAX_TA">Max Travel Allowance is ₹3,000.</small>
+              </div>
+              <div class="col-md-6">
+                <label class="field-label">Other Allowances (₹) <span style="color:#9ab8b0;font-size:0.78rem;">max ₹5,000</span></label>
+                <input type="number" class="field-input" [(ngModel)]="otherAllowances"
+                       placeholder="e.g. 500" min="0" [max]="MAX_OTHER" (change)="clampOther()">
+                <small class="err" *ngIf="+otherAllowances > MAX_OTHER">Max Other Allowances is ₹5,000.</small>
+              </div>
+            </div>
+
+            <!-- Live salary preview -->
+            <div class="salary-preview mb-3" *ngIf="grossPreview > 0">
+              <div class="sp-title">Salary Slip Preview</div>
+              <div class="sp-row"><span>Gross Salary</span><span class="sp-val">{{ formatSalary(grossPreview) }}</span></div>
+              <div class="sp-divider"></div>
+              <div class="sp-row sp-deduct"><span>TDS (10%)</span><span>– {{ formatSalary(tdsPreview) }}</span></div>
+              <div class="sp-row sp-deduct"><span>PF (12% of base)</span><span>– {{ formatSalary(pfPreview) }}</span></div>
+              <div class="sp-row sp-deduct"><span>ESI (0.75%)</span><span>– {{ formatSalary(esiPreview) }}</span></div>
+              <div class="sp-divider"></div>
+              <div class="sp-row sp-net"><span>Net Pay</span><span class="sp-net-val">{{ formatSalary(netPreview) }}</span></div>
+            </div>
+
+            <!-- Success / Error -->
+            <div class="toast-success mb-3" *ngIf="salarySuccessMsg">
+              <i class="bi bi-check-circle-fill me-2"></i>{{ salarySuccessMsg }}
+            </div>
+            <div class="toast-error mb-3" *ngIf="salaryErrorMsg">
+              <i class="bi bi-x-circle-fill me-2"></i>{{ salaryErrorMsg }}
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn-post" (click)="processSalary()" [disabled]="isProcessingSalary">
+                <span *ngIf="!isProcessingSalary"><i class="bi bi-send-fill me-2"></i>Process Salary — via Bank Transfer</span>
+                <span *ngIf="isProcessingSalary"><span class="btn-spinner me-2"></span>Processing…</span>
+              </button>
+              <button class="btn-cancel-sm" (click)="selectedNurse = null">Cancel</button>
+            </div>
+          </div>
+
+          <!-- No nurse selected placeholder -->
+          <div class="form-card text-center py-5 text-muted" *ngIf="!selectedNurse">
+            <i class="bi bi-arrow-left fs-2 d-block mb-2" style="color:#c8ddd8;"></i>
+            <p class="small">Select a nurse from the list to process their salary.</p>
+          </div>
+
+          <!-- Salary History -->
+          <div class="form-card">
+            <div class="form-card-title"><i class="bi bi-clock-history me-2"></i>Salary History</div>
+
+            <div *ngIf="salaryHistory.length === 0" class="text-center py-3 text-muted small">
+              No salary payments processed yet.
+            </div>
+
+            <div *ngFor="let p of salaryHistory" class="salary-hist-row">
+              <div class="shr-left">
+                <div class="shr-name">{{ p.nurseName }}</div>
+                <div class="shr-month">{{ p.salaryMonth }}</div>
+              </div>
+              <div class="shr-right">
+                <div class="shr-amount">{{ formatSalary(p.amount) }} <span class="shr-net-label">net</span></div>
+                <div class="shr-gross text-muted">Gross: {{ formatSalary(p.grossAmount) }}</div>
+                <span class="shr-badge">Processed</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

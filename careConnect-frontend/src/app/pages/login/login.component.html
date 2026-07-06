@@ -1,0 +1,119 @@
+<div class="login-container">
+  <div class="login-card">
+
+    <!-- Logo -->
+    <div class="logo">
+      <div class="icon">❤</div>
+      <h2>CareConnect</h2>
+      <p>Connecting Healthcare Professionals</p>
+    </div>
+
+    <!-- Role Selection -->
+    <div class="role-section">
+      <p class="label">SELECT YOUR ROLE</p>
+      <div class="roles">
+        <div class="role-card" [class.active]="selectedRole === 'patient'" (click)="selectRole('patient')">
+          🧑‍🦽<span>Patient</span>
+        </div>
+        <div class="role-card" [class.active]="selectedRole === 'nurse'" (click)="selectRole('nurse')">
+          👩‍⚕️<span>Nurse</span>
+        </div>
+        <div class="role-card" [class.active]="selectedRole === 'organization'" (click)="selectRole('organization')">
+          🏥<span>Organization</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+
+      <!-- Identifier -->
+      <div class="form-group">
+        <label>{{ identifierLabel }}</label>
+        <input
+          [type]="identifierType"
+          [placeholder]="identifierPlaceholder"
+          formControlName="identifier"
+          [class.input-error]="identifier.invalid && identifier.dirty"
+          [class.field-text]="selectedRole === 'organization'"
+          autocomplete="username"
+        >
+        <small *ngIf="identifier.dirty && identifier.hasError('required')">
+          This field is required.
+        </small>
+        <small *ngIf="identifier.dirty && (identifier.hasError('email') || identifier.hasError('pattern')) && selectedRole !== 'organization'">
+          Enter a valid .com email address (e.g. name@example.com).
+        </small>
+        <small *ngIf="identifier.dirty && identifier.hasError('pattern') && selectedRole === 'organization'">
+          Enter your Registration Number or License Number (letters and digits only, 6–8 characters).
+        </small>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group password-group">
+        <label>Password</label>
+        <div class="pass-wrap">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            placeholder="Enter your password (min 12 characters)"
+            formControlName="password"
+            [class.input-error]="password.invalid && password.dirty"
+            autocomplete="current-password"
+            (paste)="$event.preventDefault()"
+          >
+          <button type="button" class="eye-btn" (click)="showPassword = !showPassword" tabindex="-1">
+            <i class="bi" [class.bi-eye]="!showPassword" [class.bi-eye-slash]="showPassword"></i>
+          </button>
+        </div>
+        <small *ngIf="password.dirty && password.hasError('required')">Password is required.</small>
+        <small *ngIf="password.dirty && password.hasError('minlength')">Minimum 12 characters required.</small>
+        <span class="forgot" routerLink="/forgot-password">Forgot password?</span>
+      </div>
+
+      <!-- Submit Button — disabled when form invalid or loading -->
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="loginForm.invalid || isLoading"
+        [class.btn-loading]="isLoading"
+      >
+        <span *ngIf="!isLoading">
+          <i class="bi bi-box-arrow-in-right me-1"></i>
+          Login as {{ selectedRole === 'organization' ? 'Organization' : (selectedRole | titlecase) }}
+        </span>
+        <span *ngIf="isLoading" class="spinner-wrap">
+          <span class="btn-spinner"></span> Logging in…
+        </span>
+      </button>
+
+    </form>
+
+    <p class="register">
+      New user? <span routerLink="/register">Register here</span>
+    </p>
+
+  </div>
+</div>
+
+<!-- ── MODAL OVERLAY ───────────────────────────────────────── -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-card" [class.modal-success]="modalType === 'success'"
+       [class.modal-error]="modalType === 'error'" (click)="$event.stopPropagation()">
+
+    <!-- Icon -->
+    <div class="modal-icon-wrap">
+      <div class="modal-icon" [class.icon-success]="modalType === 'success'"
+           [class.icon-error]="modalType === 'error'">
+        <i class="bi" [ngClass]="modalType === 'success' ? 'bi-check-circle-fill' : 'bi-x-circle-fill'"></i>
+      </div>
+    </div>
+
+    <h3 class="modal-title">{{ modalTitle }}</h3>
+    <p class="modal-message">{{ modalMessage }}</p>
+
+    <button class="modal-btn" [class.modal-btn-success]="modalType === 'success'"
+            [class.modal-btn-error]="modalType === 'error'" (click)="closeModal()">
+      OK
+    </button>
+  </div>
+</div>

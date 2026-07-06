@@ -1,0 +1,498 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-post-job" routerLinkActive="active">
+          <i class="bi bi-briefcase-fill"></i> Post Job
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-applications" routerLinkActive="active">
+          <i class="bi bi-file-person-fill"></i> Applications
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-compliance" routerLinkActive="active">
+          <i class="bi bi-shield-check"></i> Compliance
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-credentialing" routerLinkActive="active">
+          <i class="bi bi-award-fill"></i> Credentialing
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-team" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-analytics" routerLinkActive="active">
+          <i class="bi bi-bar-chart-fill"></i> Analytics
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-supervisor" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Supervisor
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="page-title">Team Management</h4>
+        <p class="page-subtitle">Hired nurses, doctors, and management staff for your organization</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn-primary-action" style="background:#1d4ed8;"
+                (click)="addMode='doctor'; addOpen=true; memberForm.reset({phoneCountryCode:'+91'})">
+          <i class="bi bi-person-badge-fill me-1"></i> Add Doctor
+        </button>
+        <button class="btn-primary-action"
+                (click)="addMode='staff'; addOpen=true; memberForm.reset({phoneCountryCode:'+91'})">
+          <i class="bi bi-person-plus-fill me-1"></i> Add Staff
+        </button>
+      </div>
+    </div>
+
+    <!-- LOADING -->
+    <div *ngIf="isLoading" class="text-center py-5 text-muted">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="mt-2">Loading team…</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+
+      <!-- TOAST -->
+      <div *ngIf="successMsg" class="toast-success mb-3">
+        <i class="bi bi-check-circle-fill me-2"></i> {{ successMsg }}
+      </div>
+
+      <!-- ADD FORM (Doctor or Staff) -->
+      <div class="form-panel mb-4" *ngIf="addOpen">
+        <div class="form-panel-title">
+          <i [class]="addMode==='doctor' ? 'bi bi-person-badge me-2' : 'bi bi-person-plus me-2'"></i>
+          {{ addMode === 'doctor' ? 'Add Doctor / Specialist' : 'Add Management Staff' }}
+        </div>
+        <form [formGroup]="memberForm" (ngSubmit)="onAdd()">
+          <div class="row g-3">
+
+            <!-- First Name -->
+            <div class="col-md-4">
+              <label class="field-label">First Name *</label>
+              <input class="field-input" formControlName="firstName" placeholder="First name" maxlength="30"
+                     [class.input-err]="f['firstName'].touched && f['firstName'].invalid">
+              <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('required')">First name is required.</small>
+              <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('minlength')">Minimum 3 letters required.</small>
+              <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('maxlength')">First name must not exceed 30 characters.</small>
+              <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('pattern')">Only letters allowed. No numbers or special characters.</small>
+            </div>
+
+            <!-- Middle Name -->
+            <div class="col-md-4">
+              <label class="field-label">Middle Name <span style="color:#9ab8b0;font-weight:400;">(optional)</span></label>
+              <input class="field-input" formControlName="middleName" placeholder="Middle name" maxlength="30"
+                     [class.input-err]="f['middleName'].touched && f['middleName'].invalid">
+              <small class="err" *ngIf="f['middleName'].touched && f['middleName'].hasError('maxlength')">Middle name must not exceed 30 characters.</small>
+              <small class="err" *ngIf="f['middleName'].touched && f['middleName'].hasError('pattern')">Only letters allowed.</small>
+            </div>
+
+            <!-- Last Name -->
+            <div class="col-md-4">
+              <label class="field-label">Last Name *</label>
+              <input class="field-input" formControlName="lastName" placeholder="Last name" maxlength="30"
+                     [class.input-err]="f['lastName'].touched && f['lastName'].invalid">
+              <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('required')">Last name is required.</small>
+              <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('minlength')">Minimum 3 letters required.</small>
+              <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('maxlength')">Last name must not exceed 30 characters.</small>
+              <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('pattern')">Only letters and dot allowed. No numbers.</small>
+            </div>
+
+            <!-- Role -->
+            <div class="col-md-6">
+              <label class="field-label">Role *</label>
+              <select class="field-input" formControlName="role" [class.input-err]="f['role'].touched && f['role'].invalid">
+                <option value="">Select role</option>
+                <option *ngFor="let r of activeRoles" [value]="r">{{ r }}</option>
+              </select>
+              <small class="err" *ngIf="f['role'].touched && f['role'].hasError('required')">Role is required.</small>
+            </div>
+
+            <!-- Department -->
+            <div class="col-md-6">
+              <label class="field-label">Department <span style="color:#9ab8b0;font-weight:400;">(optional)</span></label>
+              <select class="field-input" formControlName="department">
+                <option value="">Select department</option>
+                <option *ngFor="let d of DEPARTMENTS" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+
+            <!-- Designation -->
+            <div class="col-md-6">
+              <label class="field-label">Post / Designation <span style="color:#9ab8b0;font-weight:400;">(optional)</span></label>
+              <select class="field-input" formControlName="designation">
+                <option value="">Select designation</option>
+                <option *ngFor="let d of DESIGNATIONS" [value]="d">{{ d }}</option>
+              </select>
+            </div>
+
+            <!-- Qualification -->
+            <div class="col-md-6">
+              <label class="field-label">Qualification <span style="color:#9ab8b0;font-weight:400;">(optional)</span></label>
+              <select class="field-input" formControlName="qualification">
+                <option value="">Select qualification</option>
+                <option *ngFor="let q of QUALIFICATIONS" [value]="q">{{ q }}</option>
+              </select>
+            </div>
+
+            <!-- Email -->
+            <div class="col-md-6">
+              <label class="field-label">Email *</label>
+              <input class="field-input" formControlName="email" placeholder="e.g. name@hospital.com"
+                     [class.input-err]="f['email'].touched && f['email'].invalid">
+              <small class="err" *ngIf="f['email'].touched && f['email'].hasError('required')">Email is required.</small>
+              <small class="err" *ngIf="f['email'].touched && (f['email'].hasError('email') || f['email'].hasError('pattern'))">Enter a valid .com email address (e.g. name@hospital.com).</small>
+            </div>
+
+            <!-- Phone with country code -->
+            <div class="col-md-6">
+              <label class="field-label">Phone *</label>
+              <div class="d-flex gap-2">
+                <select class="field-input" formControlName="phoneCountryCode" style="flex:0 0 175px;">
+                  <option *ngFor="let cc of COUNTRY_CODES" [value]="cc.code">{{ cc.label }}</option>
+                </select>
+                <div style="flex:1;">
+                  <input class="field-input" formControlName="phone" placeholder="10-digit number" maxlength="10"
+                         [class.input-err]="f['phone'].touched && f['phone'].invalid">
+                  <small class="err" *ngIf="f['phone'].touched && f['phone'].hasError('required')">Phone number is required.</small>
+                  <small class="err" *ngIf="f['phone'].touched && f['phone'].hasError('pattern')">Enter exactly 10 digits. No spaces or dashes.</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Join Date -->
+            <div class="col-md-6">
+              <label class="field-label">Join Date *</label>
+              <input type="date" class="field-input" formControlName="joinDate"
+                     [class.input-err]="f['joinDate'].touched && f['joinDate'].invalid">
+              <small class="err" *ngIf="f['joinDate'].touched && f['joinDate'].hasError('required')">Join date is required.</small>
+            </div>
+
+          </div>
+          <div class="d-flex gap-2 mt-3 align-items-center">
+            <button type="submit" class="btn-save" [disabled]="isSaving">
+              <span *ngIf="!isSaving">Add Member</span>
+              <span *ngIf="isSaving">Saving…</span>
+            </button>
+            <button type="button" class="btn-cancel-sm" (click)="addOpen = false; addMode = null; memberForm.reset()">Cancel</button>
+            <small class="err ms-2" *ngIf="errorMsg">{{ errorMsg }}</small>
+          </div>
+        </form>
+      </div>
+
+      <!-- SECTION 1: HIRED NURSES -->
+      <div class="dash-card mb-4">
+        <div class="dash-card-title"><i class="bi bi-heart-pulse-fill"></i> Hired Nurses ({{ approvedNurses.length }})</div>
+
+        <div *ngIf="approvedNurses.length === 0" class="text-center py-4 text-muted" style="font-size:0.88rem;">
+          <i class="bi bi-person-x fs-3 d-block mb-2" style="color:#c8ddd8;"></i>
+          No nurses hired yet. Approve applications from the Applications page.
+        </div>
+
+        <div class="table-responsive" *ngIf="approvedNurses.length > 0">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Nurse</th>
+                <th>Specialization</th>
+                <th>Job Role</th>
+                <th>Experience</th>
+                <th>Hired On</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let n of approvedNurses">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="member-avatar">{{ getInitials(n.nurseName) }}</div>
+                    {{ n.nurseName }}
+                  </div>
+                </td>
+                <td><span class="role-badge">{{ n.nurseSpecialization || '—' }}</span></td>
+                <td>{{ n.jobTitle || '—' }}</td>
+                <td>{{ n.nurseExperience != null ? n.nurseExperience + ' yrs' : '—' }}</td>
+                <td>{{ n.appliedAt | date:'mediumDate' }}</td>
+                <td>
+                  <span class="status-dot dot-active">
+                    <i class="bi bi-circle-fill me-1" style="font-size:0.45rem;"></i>Active
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 2: DOCTORS & SPECIALISTS -->
+      <div class="dash-card mb-4">
+        <div class="dash-card-title">
+          <i class="bi bi-person-badge-fill"></i> Doctors &amp; Specialists ({{ doctorMembers.length }})
+        </div>
+
+        <div *ngIf="doctorMembers.length === 0" class="text-center py-4 text-muted" style="font-size:0.88rem;">
+          <i class="bi bi-person-badge fs-3 d-block mb-2" style="color:#c8ddd8;"></i>
+          No doctors or specialists added yet. Click "Add Doctor" to get started.
+        </div>
+
+        <div class="table-responsive" *ngIf="doctorMembers.length > 0">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Doctor / Specialist</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Qualification</th>
+                <th>Contact</th>
+                <th>Since</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of doctorMembers">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="member-avatar" style="background:#dbeafe;color:#1d4ed8;">{{ getInitials(m.name) }}</div>
+                    <div>
+                      <div style="font-weight:600;">{{ m.name }}</div>
+                      <div style="font-size:0.73rem;color:#6a8c80;">{{ m.email || '' }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge" style="background:#dbeafe;color:#1d4ed8;">{{ m.role }}</span></td>
+                <td>{{ m.department || '—' }}</td>
+                <td>{{ m.designation || '—' }}</td>
+                <td>
+                  <span *ngIf="m.qualification" class="role-badge" style="background:#ede9fe;color:#6d28d9;">
+                    {{ m.qualification }}
+                  </span>
+                  <span *ngIf="!m.qualification">—</span>
+                </td>
+                <td>{{ m.phone || '—' }}</td>
+                <td>{{ m.joinDate | date:'mediumDate' }}</td>
+                <td>
+                  <span class="status-dot" [ngClass]="m.status === 'Active' ? 'dot-active' : 'dot-inactive'">
+                    <i class="bi bi-circle-fill me-1" style="font-size:0.45rem;"></i>{{ m.status }}
+                  </span>
+                </td>
+                <td class="d-flex gap-2">
+                  <button class="btn-toggle" (click)="toggleStatus(m)">
+                    {{ m.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  <button class="btn-delete" (click)="deleteMember(m.id)">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SECTION 3: ADMINISTRATIVE STAFF -->
+      <div class="dash-card">
+        <div class="dash-card-title">
+          <i class="bi bi-people-fill"></i> Administrative Staff ({{ staffMembers.length }})
+        </div>
+
+        <div *ngIf="staffMembers.length === 0" class="text-center py-4 text-muted" style="font-size:0.88rem;">
+          <i class="bi bi-person-plus fs-3 d-block mb-2" style="color:#c8ddd8;"></i>
+          No administrative staff added yet. Click "Add Staff" to get started.
+        </div>
+
+        <div class="table-responsive" *ngIf="staffMembers.length > 0">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Role</th>
+                <th>Department</th>
+                <th>Designation</th>
+                <th>Qualification</th>
+                <th>Contact</th>
+                <th>Since</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of staffMembers">
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="member-avatar">{{ getInitials(m.name) }}</div>
+                    <div>
+                      <div style="font-weight:600;">{{ m.name }}</div>
+                      <div style="font-size:0.73rem;color:#6a8c80;">{{ m.email || '' }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="role-badge">{{ m.role }}</span></td>
+                <td>{{ m.department || '—' }}</td>
+                <td>{{ m.designation || '—' }}</td>
+                <td>
+                  <span *ngIf="m.qualification" class="role-badge" style="background:#dbeafe;color:#1d4ed8;">
+                    {{ m.qualification }}
+                  </span>
+                  <span *ngIf="!m.qualification">—</span>
+                </td>
+                <td>{{ m.phone || '—' }}</td>
+                <td>{{ m.joinDate | date:'mediumDate' }}</td>
+                <td>
+                  <span class="status-dot" [ngClass]="m.status === 'Active' ? 'dot-active' : 'dot-inactive'">
+                    <i class="bi bi-circle-fill me-1" style="font-size:0.45rem;"></i>{{ m.status }}
+                  </span>
+                </td>
+                <td class="d-flex gap-2">
+                  <button class="btn-toggle" (click)="toggleStatus(m)">
+                    {{ m.status === 'Active' ? 'Deactivate' : 'Activate' }}
+                  </button>
+                  <button class="btn-delete" (click)="deleteMember(m.id)">
+                    <i class="bi bi-trash3"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </ng-container>
+
+    <!-- ══ MANDATORY TRAINING MANAGEMENT (US11 / US12 AC12.4) ══ -->
+    <div class="dash-card mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="dash-card-title mb-0"><i class="bi bi-mortarboard-fill me-2"></i>Mandatory Training Courses ({{ orgCourses.length }})</div>
+        <button class="btn-add-course" (click)="courseFormOpen = !courseFormOpen">
+          <i class="bi bi-plus-lg me-1"></i>Add Course
+        </button>
+      </div>
+
+      <div *ngIf="courseSuccessMsg" class="alert alert-success py-2 small mb-3">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ courseSuccessMsg }}
+      </div>
+
+      <!-- Add course form -->
+      <div class="course-add-form mb-3" *ngIf="courseFormOpen">
+        <form [formGroup]="courseForm" (ngSubmit)="addCourse()">
+          <div class="row g-3">
+            <!-- Course title dropdown -->
+            <div class="col-12">
+              <label class="field-label">Course Title *</label>
+              <select class="field-input" formControlName="title"
+                      (change)="onCourseSelect()"
+                      [class.input-err]="courseForm.get('title')?.touched && courseForm.get('title')?.invalid">
+                <option value="">— Select a course —</option>
+                <option *ngFor="let c of PREDEFINED_COURSES" [value]="c.title">{{ c.title }}</option>
+              </select>
+              <small class="err" *ngIf="courseForm.get('title')?.touched && courseForm.get('title')?.hasError('required')">Please select a course.</small>
+            </div>
+
+            <!-- Category (auto-filled, readonly) -->
+            <div class="col-md-6">
+              <label class="field-label">Category</label>
+              <select class="field-input" formControlName="category">
+                <option value="">Auto-filled on title select</option>
+                <option *ngFor="let cat of COURSE_CATEGORIES" [value]="cat">{{ cat }}</option>
+              </select>
+              <small class="text-muted" style="font-size:0.72rem;">Auto-filled when you select a course above</small>
+            </div>
+
+            <!-- CEU Credits dropdown -->
+            <div class="col-md-6">
+              <label class="field-label">CEU Credits *</label>
+              <select class="field-input" formControlName="creditPoints">
+                <option *ngFor="let c of CEU_OPTIONS" [value]="c">{{ c }} CEU{{ c > 1 ? 's' : '' }}</option>
+              </select>
+              <small class="text-muted" style="font-size:0.72rem;">Auto-filled; you can override if needed</small>
+            </div>
+
+            <!-- Description with validation -->
+            <div class="col-12">
+              <label class="field-label d-flex justify-content-between">
+                <span>Description <span class="text-muted" style="font-weight:400;">(optional — 10–150 chars)</span></span>
+                <span [style.color]="descLen > 130 ? '#c0392b' : '#9ca3af'" style="font-size:0.72rem;">{{ descLen }}/150</span>
+              </label>
+              <textarea class="field-input" formControlName="description" rows="2"
+                        placeholder="Briefly describe what this training covers and why it is required… (min 10 chars if filled)"
+                        maxlength="150"
+                        [class.input-err]="courseForm.get('description')?.touched && courseForm.get('description')?.invalid"></textarea>
+              <small class="err" *ngIf="courseForm.get('description')?.touched && courseForm.get('description')?.hasError('minlength')">Description must be at least 10 characters.</small>
+              <small class="err" *ngIf="courseForm.get('description')?.touched && courseForm.get('description')?.hasError('maxlength')">Description cannot exceed 150 characters.</small>
+            </div>
+
+            <div class="col-12 d-flex align-items-center gap-3">
+              <label class="d-flex align-items-center gap-2" style="cursor:pointer;font-size:0.84rem;font-weight:600;">
+                <input type="checkbox" formControlName="mandatory"> Mark as Mandatory
+              </label>
+            </div>
+          </div>
+          <div *ngIf="courseErrorMsg" class="alert alert-danger py-2 small mt-2">{{ courseErrorMsg }}</div>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn-save" [disabled]="isSavingCourse">
+              <span *ngIf="!isSavingCourse">Save Course</span>
+              <span *ngIf="isSavingCourse">Saving…</span>
+            </button>
+            <button type="button" class="btn-cancel-sm" (click)="courseFormOpen=false; courseForm.reset({mandatory:true,creditPoints:1})">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Course list -->
+      <div *ngIf="orgCourses.length === 0 && !courseFormOpen" class="text-center py-4 text-muted" style="font-size:0.88rem;">
+        <i class="bi bi-mortarboard fs-3 d-block mb-2" style="color:#c8ddd8;"></i>
+        No mandatory courses added yet. Nurses will see them in their Training page.
+      </div>
+
+      <div class="org-course-row" *ngFor="let c of orgCourses">
+        <div class="ocr-left">
+          <div class="ocr-title">{{ c.title }}</div>
+          <div class="ocr-meta">
+            <span class="ocr-cat">{{ c.category }}</span>
+            <span class="ocr-credits"><i class="bi bi-award me-1"></i>{{ c.creditPoints }} CEUs</span>
+            <span *ngIf="c.mandatory" class="ocr-mandatory">Mandatory</span>
+          </div>
+          <div class="ocr-desc text-muted small" *ngIf="c.description">{{ c.description }}</div>
+        </div>
+        <button class="btn-delete-sm" (click)="deleteCourse(c.id)" title="Delete">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

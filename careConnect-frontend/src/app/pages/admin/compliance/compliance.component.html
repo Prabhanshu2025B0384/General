@@ -1,0 +1,253 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-post-job" routerLinkActive="active">
+          <i class="bi bi-briefcase-fill"></i> Post Job
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-applications" routerLinkActive="active">
+          <i class="bi bi-file-person-fill"></i> Applications
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-compliance" routerLinkActive="active">
+          <i class="bi bi-shield-check"></i> Compliance
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-credentialing" routerLinkActive="active">
+          <i class="bi bi-award-fill"></i> Credentialing
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-team" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-analytics" routerLinkActive="active">
+          <i class="bi bi-bar-chart-fill"></i> Analytics
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-supervisor" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Supervisor
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="page-title">Compliance</h4>
+        <p class="page-subtitle">Track and manage nurse compliance requirements</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button class="btn-primary-action" (click)="generateReport()">
+          <i class="bi bi-printer me-1"></i> Generate Report
+        </button>
+        <button class="btn-primary-action" style="background:#1F3864;" (click)="formOpen = !formOpen">
+          <i class="bi bi-plus-lg me-1"></i> Add Record
+        </button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div *ngIf="formSaved" class="toast-success mb-3">
+      <i class="bi bi-check-circle-fill me-2"></i> Compliance record added!
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num">{{ records.length }}</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-green">{{ countByStatus('Compliant') }}</div>
+          <div class="stat-lbl">Compliant</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-amber">{{ countByStatus('Pending') }}</div>
+          <div class="stat-lbl">Pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-red">{{ countByStatus('Non-Compliant') }}</div>
+          <div class="stat-lbl">Non-Compliant</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADD FORM -->
+    <div class="form-panel mb-4" *ngIf="formOpen">
+      <div class="form-panel-title"><i class="bi bi-plus-circle me-2"></i>Add Compliance Record</div>
+      <form [formGroup]="complianceForm" (ngSubmit)="onSave()">
+        <div class="row g-3">
+          <!-- First Name -->
+          <div class="col-md-4">
+            <label class="field-label">First Name *</label>
+            <input class="field-input" formControlName="nurseFirstName" placeholder="First name" maxlength="30"
+                   [class.input-err]="complianceForm.get('nurseFirstName')?.touched && complianceForm.get('nurseFirstName')?.invalid">
+            <small class="err" *ngIf="complianceForm.get('nurseFirstName')?.touched && complianceForm.get('nurseFirstName')?.hasError('required')">First name is required.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseFirstName')?.touched && complianceForm.get('nurseFirstName')?.hasError('minlength')">Minimum 3 letters required.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseFirstName')?.touched && complianceForm.get('nurseFirstName')?.hasError('maxlength')">First name must not exceed 30 characters.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseFirstName')?.touched && complianceForm.get('nurseFirstName')?.hasError('pattern')">Only letters allowed. No numbers or special characters.</small>
+          </div>
+          <!-- Middle Name -->
+          <div class="col-md-4">
+            <label class="field-label">Middle Name <span style="color:#9ab8b0;font-weight:400;">(optional)</span></label>
+            <input class="field-input" formControlName="nurseMiddleName" placeholder="Middle name" maxlength="30"
+                   [class.input-err]="complianceForm.get('nurseMiddleName')?.touched && complianceForm.get('nurseMiddleName')?.invalid">
+            <small class="err" *ngIf="complianceForm.get('nurseMiddleName')?.touched && complianceForm.get('nurseMiddleName')?.hasError('maxlength')">Middle name must not exceed 30 characters.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseMiddleName')?.touched && complianceForm.get('nurseMiddleName')?.hasError('pattern')">Only letters allowed.</small>
+          </div>
+          <!-- Last Name -->
+          <div class="col-md-4">
+            <label class="field-label">Last Name *</label>
+            <input class="field-input" formControlName="nurseLastName" placeholder="Last name" maxlength="30"
+                   [class.input-err]="complianceForm.get('nurseLastName')?.touched && complianceForm.get('nurseLastName')?.invalid">
+            <small class="err" *ngIf="complianceForm.get('nurseLastName')?.touched && complianceForm.get('nurseLastName')?.hasError('required')">Last name is required.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseLastName')?.touched && complianceForm.get('nurseLastName')?.hasError('minlength')">Minimum 3 letters required.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseLastName')?.touched && complianceForm.get('nurseLastName')?.hasError('maxlength')">Last name must not exceed 30 characters.</small>
+            <small class="err" *ngIf="complianceForm.get('nurseLastName')?.touched && complianceForm.get('nurseLastName')?.hasError('pattern')">Only letters and dot allowed. No numbers.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Requirement *</label>
+            <select class="field-input" formControlName="requirement"
+                    [class.input-err]="complianceForm.get('requirement')?.touched && complianceForm.get('requirement')?.invalid">
+              <option value="">Select requirement</option>
+              <option *ngFor="let r of REQUIREMENT_TYPES" [value]="r">{{ r }}</option>
+            </select>
+            <small class="err" *ngIf="complianceForm.get('requirement')?.touched && complianceForm.get('requirement')?.hasError('required')">Required.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Due Date *</label>
+            <input type="date" class="field-input" formControlName="dueDate"
+                   [class.input-err]="complianceForm.get('dueDate')?.touched && complianceForm.get('dueDate')?.invalid">
+            <small class="err" *ngIf="complianceForm.get('dueDate')?.touched && complianceForm.get('dueDate')?.hasError('required')">Required.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Status *</label>
+            <select class="field-input" formControlName="status">
+              <option value="COMPLIANT">Compliant</option>
+              <option value="PENDING">Pending</option>
+              <option value="NON_COMPLIANT">Non-Compliant</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="field-label">
+              <span *ngIf="complianceForm.get('status')?.value === 'NON_COMPLIANT'">
+                <i class="bi bi-exclamation-triangle-fill me-1 text-danger"></i>Corrective Action Plan (CAP) *
+              </span>
+              <span *ngIf="complianceForm.get('status')?.value !== 'NON_COMPLIANT'">
+                Notes <span style="color:#9ab8b0;font-weight:400;">(optional)</span>
+              </span>
+            </label>
+            <textarea class="field-input" formControlName="notes" rows="2"
+                      [placeholder]="complianceForm.get('status')?.value === 'NON_COMPLIANT'
+                        ? 'Describe corrective actions required, responsible person, and timeline…'
+                        : 'Optional notes…'"
+                      maxlength="200"
+                      [class.input-err]="complianceForm.get('notes')?.touched && complianceForm.get('notes')?.invalid"></textarea>
+            <small class="err" *ngIf="complianceForm.get('notes')?.touched && complianceForm.get('notes')?.hasError('maxlength')">Notes must not exceed 200 characters.</small>
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn-save" [disabled]="isSaving">
+            <span *ngIf="!isSaving">Save</span>
+            <span *ngIf="isSaving">Saving…</span>
+          </button>
+          <button type="button" class="btn-cancel-sm" (click)="formOpen = false; complianceForm.reset({status:'PENDING'})">Cancel</button>
+          <small class="err ms-2" *ngIf="errorMsg">{{ errorMsg }}</small>
+        </div>
+      </form>
+    </div>
+
+    <!-- TABS -->
+    <div class="tab-row mb-4">
+      <button class="tab-btn" *ngFor="let tab of tabs"
+              [class.tab-active]="activeTab === tab"
+              (click)="activeTab = tab">
+        {{ tabLabels[tab] }}
+        <span class="tab-count" *ngIf="tab !== 'All'">{{ countByStatus(tab) }}</span>
+      </button>
+    </div>
+
+    <!-- RECORDS LIST -->
+    <div *ngFor="let rec of filteredRecords" class="record-card mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div class="d-flex align-items-start gap-3">
+          <div class="rec-icon" [class.rec-icon-red]="isNonCompliant(rec.status)">
+            <i class="bi" [ngClass]="isNonCompliant(rec.status) ? 'bi-exclamation-triangle-fill' : 'bi-shield-check'"></i>
+          </div>
+          <div>
+            <p class="rec-nurse">{{ rec.nurseName }}</p>
+            <p class="rec-req">{{ rec.requirement }}</p>
+            <p class="rec-meta">
+              <i class="bi bi-calendar3 me-1"></i>Due: {{ rec.dueDate }}
+              <span *ngIf="rec.createdAt" class="ms-3 text-muted" style="font-size:0.74rem;">
+                <i class="bi bi-clock me-1"></i>Added {{ formatDate(rec.createdAt) }}
+              </span>
+            </p>
+            <!-- CAP banner for Non-Compliant -->
+            <div *ngIf="isNonCompliant(rec.status) && rec.notes" class="cap-banner mt-2">
+              <i class="bi bi-clipboard2-check-fill me-1"></i>
+              <strong>CAP:</strong> {{ rec.notes }}
+            </div>
+            <p class="rec-meta" *ngIf="!isNonCompliant(rec.status) && rec.notes">
+              <i class="bi bi-chat-text me-1"></i>{{ rec.notes }}
+            </p>
+          </div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <span class="status-badge" [ngClass]="getStatusClass(rec.status)">{{ rec.status }}</span>
+          <div class="d-flex gap-1">
+            <button class="btn-status-sm btn-compliant" *ngIf="rec.status !== 'COMPLIANT'"
+                    (click)="updateStatus(rec.id, 'COMPLIANT')">✓ Compliant</button>
+            <button class="btn-status-sm btn-noncompliant" *ngIf="rec.status !== 'NON_COMPLIANT'"
+                    (click)="updateStatus(rec.id, 'NON_COMPLIANT')">✗ Non-Compliant</button>
+            <button class="btn-delete-sm" (click)="deleteRecord(rec.id)" title="Delete">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="filteredRecords.length === 0" class="empty-state">
+      <i class="bi bi-shield fs-2 d-block mb-2"></i>No records found.
+    </div>
+
+  </div>
+</div>

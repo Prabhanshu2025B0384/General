@@ -1,0 +1,365 @@
+<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-dashboard" routerLinkActive="active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-profile" routerLinkActive="active"><i class="bi bi-person-badge"></i> My Profile</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-available-jobs" routerLinkActive="active"><i class="bi bi-briefcase"></i> Jobs</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-applications" routerLinkActive="active"><i class="bi bi-journal-bookmark-fill"></i> Applications</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-my-patients" routerLinkActive="active"><i class="bi bi-people-fill"></i> My Patients</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-schedule" routerLinkActive="active"><i class="bi bi-calendar3"></i> Schedule</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-payments" routerLinkActive="active"><i class="bi bi-cash-stack"></i> Payments</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-training" routerLinkActive="active"><i class="bi bi-mortarboard"></i> Training</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-telehealth" routerLinkActive="active"><i class="bi bi-camera-video-fill"></i> Telehealth</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-notifications" routerLinkActive="active"><i class="bi bi-bell-fill"></i> Notifications<span *ngIf="unreadCount>0" style="background:#ef4444;color:white;border-radius:20px;font-size:.65rem;font-weight:700;padding:1px 7px;margin-left:auto;">{{unreadCount}}</span></a></li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main p-4 w-100">
+
+    <!-- Emergency Availability Toggle -->
+    <div class="emergency-toggle-card mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <div class="emerg-icon" [class.emerg-icon-on]="availableForEmergency">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+        </div>
+        <div class="flex-grow-1">
+          <div class="emerg-title">Emergency Availability</div>
+          <div class="emerg-sub">
+            <span *ngIf="availableForEmergency" class="text-success fw-semibold">
+              <i class="bi bi-check-circle-fill me-1"></i>ON — You will be notified of emergency assignments
+            </span>
+            <span *ngIf="!availableForEmergency" class="text-muted">
+              OFF — Turn on to receive emergency job alerts
+            </span>
+          </div>
+        </div>
+        <button class="emerg-toggle-btn" [class.emerg-on]="availableForEmergency"
+                [disabled]="isTogglingEmergency" (click)="toggleEmergencyAvailability()">
+          <span *ngIf="isTogglingEmergency" class="spinner-border spinner-border-sm"></span>
+          <span *ngIf="!isTogglingEmergency">{{ availableForEmergency ? 'Turn OFF' : 'Turn ON' }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="fw-semibold mb-0" style="color:#1a3b3a;">My Profile</h4>
+        <small class="text-muted">Manage your professional information and credentials</small>
+      </div>
+      <div class="d-flex gap-2">
+        <button *ngIf="!editMode && !isLoading" class="btn btn-update btn-sm" (click)="enableEdit()">
+          <i class="bi bi-pencil-square me-1"></i> Edit Profile
+        </button>
+        <ng-container *ngIf="editMode">
+          <button class="btn btn-success btn-sm rounded-pill px-3" [disabled]="isSaving" (click)="saveProfile()">
+            <span *ngIf="!isSaving"><i class="bi bi-check-lg me-1"></i> Save</span>
+            <span *ngIf="isSaving"><span class="spinner-border spinner-border-sm me-1"></span> Saving…</span>
+          </button>
+          <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" [disabled]="isSaving" (click)="cancelEdit()">Cancel</button>
+        </ng-container>
+      </div>
+    </div>
+
+    <div *ngIf="isLoading" class="text-center py-5 text-muted">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="mt-2">Loading profile…</p>
+    </div>
+
+    <div *ngIf="saveSuccess" class="alert-success-toast mb-3">
+      <i class="bi bi-check-circle-fill me-2"></i> Profile updated successfully!
+    </div>
+    <div *ngIf="saveError" class="alert alert-danger alert-sm mb-3 py-2 px-3" style="font-size:0.88rem;">
+      <i class="bi bi-exclamation-circle me-1"></i> {{ saveError }}
+    </div>
+
+    <form *ngIf="!isLoading" [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+
+      <!-- ── BASIC INFO ─────────────────────────────────── -->
+      <div class="section-card mb-4">
+        <h6 class="section-title"><i class="bi bi-person-circle me-2"></i>Basic Information</h6>
+
+        <!-- Name -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="field-label">First Name *</label>
+            <input type="text" formControlName="firstName" class="field-input" maxlength="30"
+              placeholder="First name"
+              [class.input-error]="f['firstName'].touched && f['firstName'].invalid">
+            <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('required')">First name is required.</small>
+            <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('minlength')">Minimum 3 letters.</small>
+            <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="f['firstName'].touched && f['firstName'].hasError('pattern')">Letters only, no numbers or special characters.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Middle Name</label>
+            <input type="text" formControlName="middleName" class="field-input" maxlength="30"
+              placeholder="Middle name (optional)"
+              [class.input-error]="f['middleName'].touched && f['middleName'].invalid">
+            <small class="err" *ngIf="f['middleName'].touched && f['middleName'].hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="f['middleName'].touched && f['middleName'].hasError('pattern')">Letters only.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Last Name *</label>
+            <input type="text" formControlName="lastName" class="field-input" maxlength="30"
+              placeholder="Last name"
+              [class.input-error]="f['lastName'].touched && f['lastName'].invalid">
+            <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('required')">Last name is required.</small>
+            <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="f['lastName'].touched && f['lastName'].hasError('invalidLastName')">Min 3 letters, or a single dot (.) for single-name individuals.</small>
+          </div>
+        </div>
+
+        <!-- License + Email (readonly) -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="field-label">Nursing License Number</label>
+            <input type="text" formControlName="licenseNumber" class="field-input input-readonly"
+              placeholder="e.g. AB1234567890">
+            <small class="text-muted" style="font-size:0.75rem;">License number cannot be changed.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Email Address</label>
+            <input type="email" formControlName="email" class="field-input input-readonly"
+              placeholder="email@example.com">
+            <small class="text-muted" style="font-size:0.75rem;">Email cannot be changed here.</small>
+          </div>
+        </div>
+
+        <!-- Phone -->
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="field-label">Country Code</label>
+            <select formControlName="phoneCountryCode" class="field-input" (change)="onPhoneCodeChange($any($event.target).value)">
+              <option *ngFor="let cc of countryCodes" [value]="cc.code">{{ cc.label }}</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="field-label">Phone Number *</label>
+            <input type="tel" formControlName="phone" class="field-input" maxlength="10"
+              placeholder="10-digit mobile number"
+              [class.input-error]="f['phone'].invalid && (f['phone'].dirty || f['phone'].touched)">
+            <small class="err" *ngIf="f['phone'].touched && f['phone'].hasError('required')">Phone is required.</small>
+            <small class="err" *ngIf="f['phone'].dirty && f['phone'].hasError('pattern')">Enter a valid 10-digit mobile number (must start with 6, 7, 8, or 9).</small>
+          </div>
+        </div>
+
+        <!-- Bio -->
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="field-label">Professional Bio</label>
+            <textarea formControlName="bio" class="field-input" rows="3" maxlength="500"
+              placeholder="Brief summary of your experience and strengths… (max 500 characters)"
+              [class.input-error]="f['bio'].touched && f['bio'].invalid"></textarea>
+            <div class="d-flex justify-content-between">
+              <small class="err" *ngIf="f['bio'].touched && f['bio'].hasError('maxlength')">Maximum 500 characters allowed.</small>
+              <small class="text-muted ms-auto" style="font-size:0.72rem;">{{ (profileForm.value.bio || '').length }}/500</small>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PROFESSIONAL DETAILS ───────────────────────── -->
+      <div class="section-card mb-4">
+        <h6 class="section-title"><i class="bi bi-hospital me-2"></i>Professional Details</h6>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="field-label">Specialization *</label>
+            <select formControlName="specialization" class="field-input"
+              [class.input-error]="f['specialization'].touched && f['specialization'].invalid">
+              <option value="" disabled>Select</option>
+              <option *ngFor="let s of specializations" [value]="s">{{ s }}</option>
+            </select>
+            <small class="err" *ngIf="f['specialization'].touched && f['specialization'].hasError('required')">Please select a specialization.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Years of Experience *</label>
+            <select formControlName="experience" class="field-input"
+              [class.input-error]="f['experience'].touched && f['experience'].invalid">
+              <option value="" disabled>Select range</option>
+              <option *ngFor="let e of experienceOptions" [value]="e.value">{{ e.label }}</option>
+            </select>
+            <small class="err" *ngIf="f['experience'].touched && f['experience'].hasError('required')">Please select experience range.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">Availability *</label>
+            <select formControlName="availability" class="field-input"
+              [class.input-error]="f['availability'].touched && f['availability'].invalid">
+              <option value="" disabled>Select</option>
+              <option value="Full-Time">Full-Time</option>
+              <option value="Part-Time">Part-Time</option>
+              <option value="On-Call">On-Call</option>
+              <option value="Weekends Only">Weekends Only</option>
+            </select>
+            <small class="err" *ngIf="f['availability'].touched && f['availability'].hasError('required')">Please select availability.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Educational Degree *</label>
+            <select formControlName="education" class="field-input"
+              [class.input-error]="f['education'].touched && f['education'].invalid">
+              <option value="" disabled>Select degree</option>
+              <option *ngFor="let d of educationDegrees" [value]="d">{{ d }}</option>
+            </select>
+            <small class="err" *ngIf="f['education'].touched && f['education'].hasError('required')">Please select your degree.</small>
+          </div>
+          <div class="col-md-6" *ngIf="isOtherEducation">
+            <label class="field-label">Please Specify *</label>
+            <input type="text" formControlName="educationOther" class="field-input" maxlength="100"
+              placeholder="e.g. B.Sc Nursing, Diploma in Midwifery… (min 3)"
+              [class.input-error]="f['educationOther'].touched && f['educationOther'].invalid">
+            <small class="err" *ngIf="f['educationOther'].touched && !f['educationOther'].value?.trim()">Please describe your qualification.</small>
+            <small class="err" *ngIf="f['educationOther'].touched && f['educationOther'].value?.trim() && f['educationOther'].hasError('minlength')">Minimum 3 characters required.</small>
+            <small class="err" *ngIf="f['educationOther'].touched && f['educationOther'].hasError('maxlength')">Maximum 100 characters allowed.</small>
+            <small class="err" *ngIf="f['educationOther'].touched && f['educationOther'].hasError('pattern')">Only letters allowed. No numbers or special characters.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Certifications <span class="text-muted small">(comma-separated)</span></label>
+            <input type="text" formControlName="certifications" class="field-input"
+              placeholder="e.g. BLS, ACLS, ICU Cert" maxlength="200"
+              [class.input-error]="f['certifications'].touched && f['certifications'].invalid">
+            <small class="err" *ngIf="f['certifications'].touched && f['certifications'].hasError('maxlength')">Maximum 200 characters allowed.</small>
+          </div>
+        </div>
+
+        <!-- Areas of Expertise -->
+        <div class="mt-4">
+          <label class="field-label">Areas of Expertise</label>
+          <div class="chip-group mt-2">
+            <span *ngFor="let area of expertiseAreas" class="chip"
+              [class.chip-active]="selectedExpertise.includes(area)"
+              (click)="toggleExpertise(area)">{{ area }}</span>
+          </div>
+        </div>
+
+        <!-- Preferred Shifts -->
+        <div class="mt-4">
+          <label class="field-label">Preferred Shift Types</label>
+          <div class="chip-group mt-2">
+            <span *ngFor="let shift of shiftTypes" class="chip"
+              [class.chip-active]="selectedShifts.includes(shift)"
+              (click)="toggleShift(shift)">{{ shift }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RESIDENTIAL ADDRESS ────────────────────────── -->
+      <div class="section-card mb-4">
+        <h6 class="section-title"><i class="bi bi-geo-alt me-2"></i>Residential Address</h6>
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="field-label">Address Line 1 *</label>
+            <input type="text" formControlName="addressLine1" class="field-input" maxlength="100"
+              placeholder="House / Flat No., Street, Area"
+              [class.input-error]="f['addressLine1'].invalid && (f['addressLine1'].dirty || f['addressLine1'].touched)">
+            <small class="err" *ngIf="f['addressLine1'].touched && f['addressLine1'].hasError('required')">Address Line 1 is required.</small>
+            <small class="err" *ngIf="f['addressLine1'].touched && f['addressLine1'].hasError('minlength')">Minimum 5 characters.</small>
+            <small class="err" *ngIf="f['addressLine1'].touched && f['addressLine1'].hasError('maxlength')">Maximum 100 characters.</small>
+            <small class="err" *ngIf="f['addressLine1'].dirty && f['addressLine1'].hasError('pattern')">Only letters, numbers, spaces, commas, periods, hyphens, and slashes allowed.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Address Line 2</label>
+            <input type="text" formControlName="addressLine2" class="field-input" maxlength="100"
+              placeholder="Colony / Society (optional)"
+              [class.input-error]="f['addressLine2'].touched && f['addressLine2'].invalid">
+            <small class="err" *ngIf="f['addressLine2'].touched && f['addressLine2'].hasError('maxlength')">Maximum 100 characters.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Landmark</label>
+            <input type="text" formControlName="landmark" class="field-input" maxlength="60"
+              placeholder="Near hospital, metro, school…"
+              [class.input-error]="f['landmark'].touched && f['landmark'].invalid">
+            <small class="err" *ngIf="f['landmark'].touched && f['landmark'].hasError('maxlength')">Maximum 60 characters.</small>
+          </div>
+          <div class="col-12">
+            <span class="country-notice">
+              <i class="bi bi-geo-fill me-1"></i> Country: <strong>India 🇮🇳</strong>
+            </span>
+          </div>
+          <div class="col-md-5">
+            <label class="field-label">State *</label>
+            <select formControlName="state" class="field-input"
+              [class.input-error]="f['state'].touched && f['state'].invalid"
+              (change)="editMode && onStateChange($any($event.target).value)">
+              <option value="">Select State</option>
+              <option *ngFor="let s of states" [value]="s">{{ s }}</option>
+            </select>
+            <small class="err" *ngIf="f['state'].touched && f['state'].hasError('required')">Please select a state.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="field-label">City *</label>
+            <select formControlName="city" class="field-input"
+              [class.input-error]="f['city'].touched && f['city'].invalid"
+              [disabled]="editMode && cities.length === 0">
+              <option value="">{{ cities.length ? 'Select City' : 'Select State first' }}</option>
+              <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
+            </select>
+            <small class="err" *ngIf="f['city'].touched && f['city'].hasError('required')">Please select a city.</small>
+          </div>
+          <div class="col-md-3">
+            <label class="field-label">Pincode *</label>
+            <input type="text" formControlName="pincode" class="field-input" maxlength="6"
+              placeholder="6-digit pincode"
+              [class.input-error]="f['pincode'].touched && f['pincode'].invalid">
+            <small class="err" *ngIf="f['pincode'].touched && f['pincode'].hasError('required')">Pincode is required.</small>
+            <small class="err" *ngIf="f['pincode'].touched && f['pincode'].hasError('pattern')">Enter a valid 6-digit pincode.</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REFERENCES ─────────────────────────────────── -->
+      <div class="section-card mb-4">
+        <h6 class="section-title"><i class="bi bi-people me-2"></i>Professional References</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="field-label">Reference 1 – Name</label>
+            <input type="text" formControlName="reference1Name" class="field-input" maxlength="30"
+              placeholder="Dr. / Supervisor name"
+              [class.input-error]="f['reference1Name'].touched && f['reference1Name'].invalid">
+            <small class="err" *ngIf="f['reference1Name'].touched && f['reference1Name'].hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="f['reference1Name'].touched && f['reference1Name'].hasError('pattern')">Letters only. No numbers or special characters.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Reference 1 – Phone</label>
+            <input type="tel" formControlName="reference1Phone" class="field-input" maxlength="10"
+              placeholder="10-digit number"
+              [class.input-error]="f['reference1Phone'].touched && f['reference1Phone'].invalid">
+            <small class="err" *ngIf="f['reference1Phone'].touched && f['reference1Phone'].hasError('pattern')">Enter a valid 10-digit number.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Reference 2 – Name</label>
+            <input type="text" formControlName="reference2Name" class="field-input" maxlength="30"
+              placeholder="Dr. / Supervisor name"
+              [class.input-error]="f['reference2Name'].touched && f['reference2Name'].invalid">
+            <small class="err" *ngIf="f['reference2Name'].touched && f['reference2Name'].hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="f['reference2Name'].touched && f['reference2Name'].hasError('pattern')">Letters only. No numbers or special characters.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="field-label">Reference 2 – Phone</label>
+            <input type="tel" formControlName="reference2Phone" class="field-input" maxlength="10"
+              placeholder="10-digit number"
+              [class.input-error]="f['reference2Phone'].touched && f['reference2Phone'].invalid">
+            <small class="err" *ngIf="f['reference2Phone'].touched && f['reference2Phone'].hasError('pattern')">Enter a valid 10-digit number.</small>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="editMode" class="d-flex gap-2 justify-content-end">
+        <button type="submit" class="btn btn-success rounded-pill px-4"><i class="bi bi-check-lg me-1"></i> Save Profile</button>
+        <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="cancelEdit()">Cancel</button>
+      </div>
+
+    </form>
+  </div>
+</div>

@@ -1,0 +1,505 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+
+    <!-- Sidebar Org Mini-Profile -->
+    <div class="sidebar-org-mini">
+      <div class="org-avatar-sm"><i class="bi bi-hospital-fill"></i></div>
+      <div class="org-mini-info">
+        <p class="org-mini-name">{{ org.name }}</p>
+        <span class="org-mini-badge">{{ org.type }}</span>
+      </div>
+    </div>
+
+    <ul class="nav flex-column mt-2">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-post-job" routerLinkActive="active">
+          <i class="bi bi-briefcase-fill"></i> Post Job
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-applications" routerLinkActive="active">
+          <i class="bi bi-file-person-fill"></i> Applications
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-compliance" routerLinkActive="active">
+          <i class="bi bi-shield-check"></i> Compliance
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-credentialing" routerLinkActive="active">
+          <i class="bi bi-award-fill"></i> Credentialing
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-team" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-analytics" routerLinkActive="active">
+          <i class="bi bi-bar-chart-fill"></i> Analytics
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/admin-supervisor" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Supervisor
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- LOADING STATE -->
+    <div *ngIf="isLoadingOrg" class="text-center py-5 text-muted">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="mt-2">Loading dashboard…</p>
+    </div>
+
+    <!-- ORG PROFILE BANNER -->
+    <div class="org-profile-card mb-4" *ngIf="!isLoadingOrg && org">
+      <div class="org-profile-left">
+        <div class="org-avatar">
+          <i class="bi bi-hospital-fill"></i>
+        </div>
+        <div class="org-identity">
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <h4 class="org-name mb-0">{{ org.name }}</h4>
+            <span class="org-verified-badge" *ngIf="org.status === 'Verified'">
+              <i class="bi bi-patch-check-fill me-1"></i>{{ org.status }}
+            </span>
+          </div>
+          <p class="org-type-label">{{ org.type }}</p>
+          <div class="org-tags">
+            <span class="org-tag"><i class="bi bi-award-fill"></i> {{ org.accreditation }}</span>
+            <span class="org-tag"><i class="bi bi-building"></i> Est. {{ org.established }}</span>
+            <span class="org-tag"><i class="bi bi-hospital"></i> {{ org.bedCapacity }} Beds</span>
+          </div>
+          <div class="spec-list mt-2">
+            <span class="spec-pill" *ngFor="let s of org.specializations">{{ s }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="org-profile-right">
+        <button class="btn-edit-profile me-2" (click)="openEditForm()">
+          <i class="bi bi-pencil-fill me-1"></i> Edit Profile
+        </button>
+        <a routerLink="/admin-post-job" class="btn-primary-action">
+          <i class="bi bi-plus-lg me-1"></i> Post Job
+        </a>
+      </div>
+    </div>
+
+    <!-- ORG DETAILS + STATS ROW -->
+    <div class="row g-3 mb-4" *ngIf="!isLoadingOrg && org">
+
+      <!-- Registration & License -->
+      <div class="col-md-6">
+        <div class="detail-card">
+          <div class="detail-card-title"><i class="bi bi-file-earmark-text-fill"></i> Registration & Licensing</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Registration Number</span>
+              <span class="detail-value reg-num">{{ org.regNumber }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">License Number</span>
+              <span class="detail-value reg-num">{{ org.licenseNumber }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Account Status</span>
+              <span class="detail-value">
+                <span class="status-pill status-active">
+                  <i class="bi bi-circle-fill me-1" style="font-size:7px"></i>{{ org.status }}
+                </span>
+              </span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Accreditation</span>
+              <span class="detail-value fw-semibold" style="color:#0f5241">{{ org.accreditation }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Information -->
+      <div class="col-md-6">
+        <div class="detail-card">
+          <div class="detail-card-title"><i class="bi bi-person-lines-fill"></i> Contact Information</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Contact Person</span>
+              <span class="detail-value">{{ org.contactPerson }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Designation</span>
+              <span class="detail-value">{{ org.designation }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Email</span>
+              <span class="detail-value">{{ org.email }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Phone</span>
+              <span class="detail-value">{{ org.phone }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Website</span>
+              <span class="detail-value" style="color:#0f5241">{{ org.website }}</span>
+            </div>
+            <ng-container *ngIf="org.contact2FirstName">
+              <div class="detail-item" style="grid-column:1/-1;border-top:1px dashed #e2ece8;padding-top:8px;margin-top:4px;">
+                <span class="detail-label" style="color:#1aa37a;">Additional Contact</span>
+                <span class="detail-value fw-semibold">
+                  {{ org.contact2FirstName }}
+                  {{ org.contact2MiddleName ? org.contact2MiddleName + ' ' : '' }}{{ org.contact2LastName }}
+                  <span *ngIf="org.contact2Designation" style="font-weight:400;color:#6a8c80;"> — {{ org.contact2Designation }}</span>
+                </span>
+              </div>
+              <div class="detail-item" *ngIf="org.contact2Email">
+                <span class="detail-label">Email (2)</span>
+                <span class="detail-value">{{ org.contact2Email }}</span>
+              </div>
+              <div class="detail-item" *ngIf="org.contact2Phone">
+                <span class="detail-label">Phone (2)</span>
+                <span class="detail-value">{{ org.contact2Phone }}</span>
+              </div>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+      <!-- Address -->
+      <div class="col-md-6">
+        <div class="detail-card">
+          <div class="detail-card-title"><i class="bi bi-geo-alt-fill"></i> Location</div>
+          <div class="detail-grid">
+            <div class="detail-item">
+              <span class="detail-label">Address Line 1</span>
+              <span class="detail-value">{{ org.addressLine1 }}</span>
+            </div>
+            <div class="detail-item" *ngIf="org.addressLine2">
+              <span class="detail-label">Address Line 2</span>
+              <span class="detail-value">{{ org.addressLine2 }}</span>
+            </div>
+            <div class="detail-item" *ngIf="org.landmark">
+              <span class="detail-label">Landmark</span>
+              <span class="detail-value">{{ org.landmark }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">City</span>
+              <span class="detail-value">{{ org.city }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">State</span>
+              <span class="detail-value">{{ org.state }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Pincode</span>
+              <span class="detail-value">{{ org.pincode }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-label">Country</span>
+              <span class="detail-value">{{ org.country }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="col-md-6">
+        <div class="row g-3 h-100">
+          <div class="col-6" *ngFor="let s of stats">
+            <div class="stat-card">
+              <div class="stat-icon" [ngClass]="s.color"><i class="bi" [ngClass]="s.icon"></i></div>
+              <div>
+                <div class="stat-num">{{ s.value }}</div>
+                <div class="stat-lbl">{{ s.label }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM ROW -->
+    <div class="row g-4" *ngIf="!isLoadingOrg && org">
+
+      <!-- Recent Applications -->
+      <div class="col-md-8">
+        <div class="dash-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="dash-card-title mb-0"><i class="bi bi-file-person"></i> Recent Applications</div>
+            <a routerLink="/admin-applications" class="btn-sm-link">View all</a>
+          </div>
+          <div *ngIf="!isLoadingApps && recentApplications.length === 0"
+               class="text-center py-4 text-muted" style="font-size:0.85rem;">
+            <i class="bi bi-file-person d-block mb-2" style="font-size:1.8rem;color:#c8ddd8;"></i>
+            No applications yet. Post a job to start receiving applications.
+          </div>
+
+          <div class="table-responsive" *ngIf="recentApplications.length > 0">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Nurse</th>
+                  <th>Role</th>
+                  <th>Experience</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let app of recentApplications">
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="nurse-mini-avatar"><i class="bi bi-person-fill"></i></div>
+                      {{ app.name }}
+                    </div>
+                  </td>
+                  <td>{{ app.role }}</td>
+                  <td>{{ app.experience }}</td>
+                  <td>{{ app.date | date:'mediumDate' }}</td>
+                  <td><span class="status-badge" [ngClass]="getStatusClass(app.status)">{{ app.status | titlecase }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="col-md-4">
+        <div class="dash-card">
+          <div class="dash-card-title"><i class="bi bi-activity"></i> Recent Activity</div>
+
+          <div *ngIf="!isLoadingApps && recentActivity.length === 0"
+               class="text-center py-4 text-muted" style="font-size:0.85rem;">
+            <i class="bi bi-clock-history d-block mb-2" style="font-size:1.8rem;color:#c8ddd8;"></i>
+            No activity yet. Start by posting a job.
+          </div>
+
+          <div *ngFor="let act of recentActivity" class="activity-row">
+            <div class="act-icon" [ngClass]="act.color"><i class="bi" [ngClass]="act.icon"></i></div>
+            <div class="act-body">
+              <p class="act-text">{{ act.text }}</p>
+              <p class="act-time">{{ act.time }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== EDIT PROFILE MODAL ===== -->
+<div class="edit-overlay" *ngIf="editOpen" (click)="editOpen = false">
+  <div class="edit-panel" (click)="$event.stopPropagation()">
+
+    <div class="edit-panel-header">
+      <h5 class="edit-panel-title"><i class="bi bi-pencil-fill me-2"></i>Edit Hospital Details</h5>
+      <button class="edit-close-btn" (click)="editOpen = false"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="edit-panel-body" *ngIf="editForm">
+      <form [formGroup]="editForm" (ngSubmit)="onSave()">
+
+        <!-- Basic Info (locked) -->
+        <div class="edit-section-label">
+          Basic Information
+          <span class="lock-note"><i class="bi bi-lock-fill me-1"></i>Non-editable</span>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="edit-label">Organization Name</label>
+            <input class="edit-input" formControlName="orgName" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Organization Type</label>
+            <input class="edit-input" formControlName="orgType" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">License Number</label>
+            <input class="edit-input" formControlName="licenseNumber" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Accreditation</label>
+            <select class="edit-input" formControlName="accreditation">
+              <option value="">Select accreditation</option>
+              <option *ngFor="let a of ACCREDITATION_OPTIONS" [value]="a">{{ a }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Bed Capacity</label>
+            <input type="number" class="edit-input" formControlName="bedCapacity" placeholder="e.g. 200"
+                   [class.input-err]="editForm.get('bedCapacity')?.touched && editForm.get('bedCapacity')?.invalid">
+            <small class="err" *ngIf="editForm.get('bedCapacity')?.hasError('min') || editForm.get('bedCapacity')?.hasError('max')">Enter a valid number (1–10000).</small>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Website</label>
+            <input class="edit-input" formControlName="website" placeholder="www.hospital.com or https://hospital.com"
+                   [class.input-err]="editForm.get('website')?.dirty && editForm.get('website')?.invalid">
+            <small class="err" *ngIf="editForm.get('website')?.dirty && editForm.get('website')?.hasError('pattern')">Enter a valid URL ending in .com / .in / .org / .gov.in (e.g. www.hospital.com or https://hospital.gov.in).</small>
+          </div>
+        </div>
+
+        <!-- Specializations -->
+        <div class="edit-section-label">Specializations</div>
+        <div class="spec-grid mb-3">
+          <div *ngFor="let s of SPECIALIZATION_OPTIONS" class="spec-chip"
+               [class.spec-chip-active]="selectedSpecs.has(s)"
+               (click)="toggleSpec(s)">
+            <i class="bi" [class]="selectedSpecs.has(s) ? 'bi-check-circle-fill' : 'bi-circle'"></i>
+            {{ s }}
+          </div>
+        </div>
+
+        <!-- Primary Contact (locked) -->
+        <div class="edit-section-label">
+          Primary Contact Person
+          <span class="lock-note"><i class="bi bi-lock-fill me-1"></i>Non-editable</span>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="edit-label">Contact Person Name</label>
+            <input class="edit-input" formControlName="contactPerson" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Designation</label>
+            <input class="edit-input" formControlName="designation" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Phone</label>
+            <input class="edit-input" formControlName="phone" readonly>
+          </div>
+        </div>
+
+        <!-- Second Contact -->
+        <div class="edit-section-label">Additional Contact Person <small style="color:#9ab8b0;font-weight:400;">(optional)</small></div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-4">
+            <label class="edit-label">First Name</label>
+            <input class="edit-input" formControlName="c2FirstName" placeholder="First name" maxlength="30"
+                   [class.input-err]="editForm.get('c2FirstName')?.dirty && editForm.get('c2FirstName')?.invalid"
+                   (keypress)="blockNonLetter($event)"
+                   (input)="capitalizeFirstField('c2FirstName')">
+            <small class="err" *ngIf="editForm.get('c2FirstName')?.dirty && editForm.get('c2FirstName')?.hasError('minlength')">Minimum 3 letters required.</small>
+            <small class="err" *ngIf="editForm.get('c2FirstName')?.dirty && editForm.get('c2FirstName')?.hasError('maxlength')">First name must not exceed 30 characters.</small>
+            <small class="err" *ngIf="editForm.get('c2FirstName')?.dirty && editForm.get('c2FirstName')?.hasError('pattern')">Only letters allowed. No numbers or special characters.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="edit-label">Middle Name</label>
+            <input class="edit-input" formControlName="c2MiddleName" placeholder="Middle name (optional)" maxlength="30"
+                   [class.input-err]="editForm.get('c2MiddleName')?.dirty && editForm.get('c2MiddleName')?.invalid"
+                   (keypress)="blockNonLetter($event)"
+                   (input)="capitalizeFirstField('c2MiddleName')">
+            <small class="err" *ngIf="editForm.get('c2MiddleName')?.dirty && editForm.get('c2MiddleName')?.hasError('maxlength')">Maximum 30 characters.</small>
+            <small class="err" *ngIf="editForm.get('c2MiddleName')?.dirty && editForm.get('c2MiddleName')?.hasError('pattern')">Only letters allowed.</small>
+          </div>
+          <div class="col-md-4">
+            <label class="edit-label">Last Name</label>
+            <input class="edit-input" formControlName="c2LastName" placeholder="Last name" maxlength="30"
+                   [class.input-err]="editForm.get('c2LastName')?.dirty && editForm.get('c2LastName')?.invalid"
+                   (keypress)="blockNonLetterOrDot($event)"
+                   (input)="capitalizeFirstField('c2LastName')">
+            <small class="err" *ngIf="editForm.get('c2LastName')?.dirty && editForm.get('c2LastName')?.hasError('minlength')">Minimum 3 letters required.</small>
+            <small class="err" *ngIf="editForm.get('c2LastName')?.dirty && editForm.get('c2LastName')?.hasError('maxlength')">Last name must not exceed 30 characters.</small>
+            <small class="err" *ngIf="editForm.get('c2LastName')?.dirty && editForm.get('c2LastName')?.hasError('pattern')">Only letters and dot allowed. No numbers.</small>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Designation</label>
+            <select class="edit-input" formControlName="c2Designation">
+              <option value="">Select designation</option>
+              <option *ngFor="let d of DESIGNATION_OPTIONS" [value]="d">{{ d }}</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Official Email</label>
+            <input class="edit-input" formControlName="c2Email" placeholder="e.g. contact@hospital.com"
+                   [class.input-err]="editForm.get('c2Email')?.dirty && editForm.get('c2Email')?.invalid">
+            <small class="err" *ngIf="editForm.get('c2Email')?.dirty && (editForm.get('c2Email')?.hasError('email') || editForm.get('c2Email')?.hasError('pattern'))">Use a Gmail, Yahoo, Outlook, or Infosys email (e.g. name@gmail.com / name@infosys.in).</small>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Phone</label>
+            <div class="d-flex gap-2">
+              <select class="edit-input" formControlName="c2PhoneCode" style="flex:0 0 180px;"
+                (change)="onC2PhoneCodeChange($any($event.target).value)">
+                <option *ngFor="let cc of COUNTRY_CODES" [value]="cc.code">{{ cc.label }}</option>
+              </select>
+              <div style="flex:1;">
+                <input class="edit-input" formControlName="c2Phone" placeholder="10-digit number" maxlength="10"
+                       [class.input-err]="editForm.get('c2Phone')?.dirty && editForm.get('c2Phone')?.invalid"
+                       (keypress)="blockNonDigit($event)">
+                <small class="err" *ngIf="editForm.get('c2Phone')?.dirty && editForm.get('c2Phone')?.hasError('pattern')">Enter a valid 10-digit mobile number (must start with 6, 7, 8, or 9).</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Address (locked) -->
+        <div class="edit-section-label">
+          Location
+          <span class="lock-note"><i class="bi bi-lock-fill me-1"></i>Non-editable</span>
+        </div>
+        <div class="row g-3 mb-4">
+          <div class="col-12">
+            <label class="edit-label">Address Line 1</label>
+            <input class="edit-input" formControlName="addressLine1" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Address Line 2</label>
+            <input class="edit-input" formControlName="addressLine2" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="edit-label">Landmark</label>
+            <input class="edit-input" formControlName="landmark" readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="edit-label">City</label>
+            <input class="edit-input" formControlName="city" readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="edit-label">State</label>
+            <input class="edit-input" formControlName="state" readonly>
+          </div>
+          <div class="col-md-4">
+            <label class="edit-label">Pincode</label>
+            <input class="edit-input" formControlName="pincode" readonly>
+          </div>
+        </div>
+
+        <small class="err d-block mb-2" *ngIf="saveError">{{ saveError }}</small>
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn-save-profile" [disabled]="isSaving">
+            <span *ngIf="!isSaving"><i class="bi bi-check-lg me-1"></i>Save Changes</span>
+            <span *ngIf="isSaving"><span class="btn-spinner me-2"></span>Saving…</span>
+          </button>
+          <button type="button" class="btn-cancel-edit" (click)="editOpen = false">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

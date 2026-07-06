@@ -1,0 +1,214 @@
+﻿<div class="d-flex">
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand"><i class="bi bi-heart-pulse-fill"></i><span>CareConnect</span></div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-dashboard" routerLinkActive="active"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-profile" routerLinkActive="active"><i class="bi bi-person-badge"></i> My Profile</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-available-jobs" routerLinkActive="active"><i class="bi bi-briefcase"></i> Jobs</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-applications" routerLinkActive="active"><i class="bi bi-journal-bookmark-fill"></i> Applications</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-my-patients" routerLinkActive="active"><i class="bi bi-people-fill"></i> My Patients</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-schedule" routerLinkActive="active"><i class="bi bi-calendar3"></i> Schedule</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-payments" routerLinkActive="active"><i class="bi bi-cash-stack"></i> Payments</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-training" routerLinkActive="active"><i class="bi bi-mortarboard"></i> Training</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-telehealth" routerLinkActive="active"><i class="bi bi-camera-video-fill"></i> Telehealth</a></li>
+      <li class="nav-item mb-1"><a class="nav-link-custom" routerLink="/nurse-notifications" routerLinkActive="active"><i class="bi bi-bell-fill"></i> Notifications<span *ngIf="unreadCount>0" style="background:#ef4444;color:white;border-radius:20px;font-size:.65rem;font-weight:700;padding:1px 7px;margin-left:auto;">{{unreadCount}}</span></a></li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item"><a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+    </ul>
+  </nav>
+
+  <div class="main p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="mb-4">
+      <h4 class="fw-semibold mb-0" style="color:#1a3b3a;">Training & Development</h4>
+      <small class="text-muted">Continuing education, certifications, and professional growth</small>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="isLoading" class="text-center py-5 text-muted">
+      <div class="spinner-border text-success"></div>
+      <p class="mt-2">Loading your training data…</p>
+    </div>
+
+    <ng-container *ngIf="!isLoading">
+
+    <!-- CEU SUMMARY BAR -->
+    <div class="ceu-bar mb-4">
+      <div class="ceu-item">
+        <div class="ceu-num">{{ totalCredits }}</div>
+        <div class="ceu-lbl">Total CEUs Earned</div>
+      </div>
+      <div class="ceu-divider"></div>
+      <div class="ceu-item">
+        <div class="ceu-num c-green">{{ thisYearCredits }}</div>
+        <div class="ceu-lbl">This Year</div>
+      </div>
+      <div class="ceu-divider"></div>
+      <div class="ceu-item">
+        <div class="ceu-num">{{ completions.length }}</div>
+        <div class="ceu-lbl">Courses Completed</div>
+      </div>
+      <div class="ceu-divider"></div>
+      <div class="ceu-item">
+        <div class="ceu-num c-amber">{{ orgCourses.length }}</div>
+        <div class="ceu-lbl">Org Mandatory</div>
+      </div>
+    </div>
+
+    <!-- RENEWAL TRACKER (AC 11.2, 11.6) -->
+    <div class="renew-section mb-4" *ngIf="expiringCredentials.length > 0">
+      <div class="renew-title"><i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>Credential Renewal Tracker</div>
+      <div class="renew-list">
+        <div class="renew-item" *ngFor="let c of expiringCredentials">
+          <div>
+            <div class="renew-cred-name">{{ c.credentialType }}</div>
+            <div class="renew-cred-issuer text-muted small">{{ c.issuedBy }}</div>
+          </div>
+          <span class="renew-badge" [ngClass]="expiryClass(c.expiryDate)">{{ expiryLabel(c.expiryDate) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tr-tabs mb-4">
+      <button class="tr-tab" [class.active]="activeTab==='courses'"    (click)="activeTab='courses'">
+        <i class="bi bi-grid-fill me-1"></i>Course Catalog
+      </button>
+      <button class="tr-tab" [class.active]="activeTab==='mandatory'"  (click)="activeTab='mandatory'">
+        <i class="bi bi-building me-1"></i>Org Mandatory
+        <span *ngIf="orgCourses.length > 0" class="tr-tab-count">{{ orgCourses.length }}</span>
+      </button>
+      <button class="tr-tab" [class.active]="activeTab==='transcript'" (click)="activeTab='transcript'">
+        <i class="bi bi-file-earmark-text me-1"></i>My Transcript
+      </button>
+      <button class="tr-tab" [class.active]="activeTab==='career'"     (click)="activeTab='career'">
+        <i class="bi bi-graph-up-arrow me-1"></i>Career Growth
+      </button>
+    </div>
+
+    <!-- ═══ TAB: COURSE CATALOG (AC 11.1, 11.3) ═══ -->
+    <div *ngIf="activeTab==='courses'">
+      <div class="category-filter mb-3">
+        <button *ngFor="let cat of categories" class="cat-btn" [class.active]="filterCategory===cat"
+                (click)="filterCategory=cat">{{ cat }}</button>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6 col-lg-4" *ngFor="let course of filteredStaticCourses">
+          <div class="course-card" [class.course-done]="isCompleted(course.title)">
+            <div class="course-cat-badge">{{ course.category }}</div>
+            <div class="course-title">{{ course.title }}</div>
+            <div class="course-meta">
+              <span><i class="bi bi-person-video me-1"></i>{{ course.provider }}</span>
+              <span><i class="bi bi-clock me-1"></i>{{ course.duration }}</span>
+              <span class="course-credits"><i class="bi bi-award me-1"></i>{{ course.credits }} CEUs</span>
+            </div>
+            <div class="course-footer">
+              <span *ngIf="isCompleted(course.title)" class="done-chip">
+                <i class="bi bi-check-circle-fill me-1"></i>Completed
+              </span>
+              <button *ngIf="!isCompleted(course.title)" class="btn-complete"
+                      (click)="markComplete(course)"
+                      [disabled]="completingTitle === course.title">
+                <span *ngIf="completingTitle !== course.title"><i class="bi bi-check2 me-1"></i>Mark Complete</span>
+                <span *ngIf="completingTitle === course.title"><span class="spinner-border spinner-border-sm me-1"></span>Saving…</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: ORG MANDATORY (AC 11.1, 11.3, 12.4) ═══ -->
+    <div *ngIf="activeTab==='mandatory'">
+      <div *ngIf="orgCourses.length === 0" class="tr-empty">
+        <i class="bi bi-building fs-2 d-block mb-2"></i>
+        No mandatory courses assigned by your organisation yet.
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6" *ngFor="let course of orgCourses">
+          <div class="course-card org-card" [class.course-done]="isCompleted(course.title)">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="course-cat-badge org-badge">{{ course.category }}</div>
+              <span *ngIf="course.mandatory" class="mandatory-chip">Mandatory</span>
+            </div>
+            <div class="course-title">{{ course.title }}</div>
+            <div class="course-desc text-muted small" *ngIf="course.description">{{ course.description }}</div>
+            <div class="course-meta mt-2">
+              <span class="course-credits"><i class="bi bi-award me-1"></i>{{ course.creditPoints }} CEUs</span>
+            </div>
+            <div class="course-footer mt-2">
+              <span *ngIf="isCompleted(course.title)" class="done-chip">
+                <i class="bi bi-check-circle-fill me-1"></i>Completed
+              </span>
+              <button *ngIf="!isCompleted(course.title)" class="btn-complete btn-org-complete"
+                      (click)="markComplete({title: course.title, category: course.category, creditPoints: course.creditPoints}, 'ORG', course.id)"
+                      [disabled]="completingTitle === course.title">
+                <span *ngIf="completingTitle !== course.title"><i class="bi bi-check2 me-1"></i>Mark Complete</span>
+                <span *ngIf="completingTitle === course.title"><span class="spinner-border spinner-border-sm me-1"></span>Saving…</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: TRANSCRIPT (AC 11.4, 11.7) ═══ -->
+    <div *ngIf="activeTab==='transcript'">
+      <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div class="text-muted small">{{ completions.length }} course(s) completed &nbsp;|&nbsp; {{ totalCredits }} total CEUs</div>
+        <button class="btn-transcript" (click)="downloadTranscript()" [disabled]="completions.length === 0">
+          <i class="bi bi-download me-1"></i>Download Transcript PDF
+        </button>
+      </div>
+
+      <div *ngIf="completions.length === 0" class="tr-empty">
+        <i class="bi bi-journal-x fs-2 d-block mb-2"></i>
+        No completions yet. Complete a course to build your transcript.
+      </div>
+
+      <div class="transcript-row" *ngFor="let c of completions">
+        <div class="tr-left">
+          <div class="tr-course-name">{{ c.courseName }}</div>
+          <div class="tr-meta">
+            <span class="tr-cat-chip">{{ c.category }}</span>
+            <span *ngIf="c.source==='ORG'" class="tr-org-chip">Org Required</span>
+          </div>
+        </div>
+        <div class="tr-right">
+          <div class="tr-credits">{{ c.creditPoints }} CEUs</div>
+          <div class="tr-date text-muted small">{{ formatDate(c.completedAt) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: CAREER GROWTH (AC 11.5) ═══ -->
+    <div *ngIf="activeTab==='career'">
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="career-section-title mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Career Pathways</div>
+          <div class="career-card" *ngFor="let path of CAREER_PATHS">
+            <div class="career-icon">{{ path.icon }}</div>
+            <div class="career-info">
+              <div class="career-role">{{ path.role }}</div>
+              <div class="career-skills">
+                <span *ngFor="let s of path.skills" class="career-skill-chip">{{ s }}</span>
+              </div>
+              <div class="career-salary text-muted small">Avg: {{ path.avg }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5">
+          <div class="career-section-title mb-3"><i class="bi bi-lightbulb me-2"></i>Professional Tips</div>
+          <div class="tip-card" *ngFor="let tip of MENTORSHIP_TIPS; let i = index">
+            <span class="tip-num">{{ i + 1 }}</span>
+            <span class="tip-text">{{ tip }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </ng-container>
+  </div>
+</div>

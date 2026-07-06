@@ -1,0 +1,436 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-book-appointment" routerLinkActive="active">
+          <i class="bi bi-calendar-plus"></i> Book Nurse
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-appointments" routerLinkActive="active">
+          <i class="bi bi-journal-bookmark-fill"></i> My Appointments
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-my-nurses" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> My Nurses
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-care-plan" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Care Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-medical-records" routerLinkActive="active">
+          <i class="bi bi-journal-medical"></i> Medical Records
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-emergency" routerLinkActive="active"
+           style="background:rgba(220,38,38,.18);border:1px solid rgba(220,38,38,.35);">
+          <i class="bi bi-exclamation-octagon-fill" style="color:#f87171;"></i>
+          <span style="color:#fca5a5;font-weight:700;">Emergency SOS</span>
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mt-2">
+        <a class="nav-link-custom" routerLink="/patient-settings" routerLinkActive="active">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="mb-4">
+      <h4 class="page-title">Settings</h4>
+      <p class="page-subtitle">Manage your profile and account preferences</p>
+    </div>
+
+    <!-- PROFILE IDENTITY CARD -->
+    <div class="identity-card mb-4">
+
+      <!-- Avatar + Name + Badge -->
+      <div class="ic-top">
+        <div class="identity-avatar">{{ avatarLetter }}</div>
+        <div class="ic-name-block">
+          <p class="identity-name">{{ profileCard.fullName || displayName }}</p>
+          <p class="identity-email">{{ displayEmail }}</p>
+        </div>
+        <span class="identity-badge ms-auto"><i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i>Active Patient</span>
+      </div>
+
+      <!-- Details grid -->
+      <div class="ic-details" *ngIf="profileCard.fullName">
+        <div class="ic-detail" *ngIf="profileCard.dob">
+          <i class="bi bi-calendar-heart ic-icon"></i>
+          <div>
+            <span class="ic-key">Date of Birth</span>
+            <span class="ic-val">{{ profileCard.dob }}<span *ngIf="profileCard.age" class="ic-age"> · {{ profileCard.age }}</span></span>
+          </div>
+        </div>
+        <div class="ic-detail" *ngIf="profileCard.gender">
+          <i class="bi bi-person-fill ic-icon"></i>
+          <div>
+            <span class="ic-key">Gender</span>
+            <span class="ic-val">{{ profileCard.gender }}</span>
+          </div>
+        </div>
+        <div class="ic-detail" *ngIf="profileCard.bloodGroup">
+          <i class="bi bi-droplet-fill ic-icon" style="color:#e05252;"></i>
+          <div>
+            <span class="ic-key">Blood Group</span>
+            <span class="ic-val ic-blood">{{ profileCard.bloodGroup }}</span>
+          </div>
+        </div>
+        <div class="ic-detail" *ngIf="profileCard.phone">
+          <i class="bi bi-telephone-fill ic-icon"></i>
+          <div>
+            <span class="ic-key">Phone</span>
+            <span class="ic-val">{{ profileCard.phone }}</span>
+          </div>
+        </div>
+        <div class="ic-detail ic-detail-wide" *ngIf="profileCard.address">
+          <i class="bi bi-geo-alt-fill ic-icon"></i>
+          <div>
+            <span class="ic-key">Address</span>
+            <span class="ic-val">{{ profileCard.address }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Skeleton when profile not yet loaded -->
+      <p *ngIf="!profileCard.fullName" class="ic-empty">
+        <i class="bi bi-person-circle me-1"></i> Complete your profile to see details here.
+      </p>
+
+    </div>
+
+    <!-- TAB NAV -->
+    <div class="tab-nav mb-4">
+      <button class="tab-item" [class.tab-active]="activeTab === 'profile'" (click)="activeTab = 'profile'">
+        <i class="bi bi-person-lines-fill me-2"></i>My Profile
+      </button>
+      <button class="tab-item" [class.tab-active]="activeTab === 'security'" (click)="activeTab = 'security'">
+        <i class="bi bi-shield-lock me-2"></i>Security
+      </button>
+      <button class="tab-item" [class.tab-active]="activeTab === 'account'" (click)="activeTab = 'account'">
+        <i class="bi bi-info-circle me-2"></i>Account
+      </button>
+    </div>
+
+    <!-- ── PROFILE TAB ─────────────────────────────────── -->
+    <div *ngIf="activeTab === 'profile'">
+      <div class="settings-card">
+
+        <div *ngIf="profileSaved" class="toast-success mb-4">
+          <i class="bi bi-check-circle-fill me-2"></i>Profile updated successfully!
+        </div>
+        <div *ngIf="profileError" class="toast-error mb-4">
+          <i class="bi bi-x-circle-fill me-2"></i>{{ profileError }}
+        </div>
+
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()">
+          <div class="d-flex justify-content-between align-items-center mb-3" style="border-bottom:1.5px solid #f0f5f3;padding-bottom:10px;">
+            <span class="form-section-label mb-0" style="border:none;padding:0;">Personal Information</span>
+            <button *ngIf="!isEditing" type="button" class="btn-edit-profile" (click)="startEditing()">
+              <i class="bi bi-pencil me-1"></i>Edit Profile
+            </button>
+          </div>
+
+          <!-- ── Name ── -->
+          <div class="row g-3 mb-2">
+            <div class="col-md-4">
+              <label class="field-label">First Name *</label>
+              <input class="field-input" formControlName="firstName" placeholder="First name"
+                [class.field-readonly]="!isEditing" [class.input-err]="pf['firstName'].touched && pf['firstName'].invalid">
+              <small class="err" *ngIf="pf['firstName'].touched && pf['firstName'].hasError('required')">Required.</small>
+              <small class="err" *ngIf="pf['firstName'].touched && pf['firstName'].hasError('minlength')">Min 3 letters.</small>
+              <small class="err" *ngIf="pf['firstName'].touched && pf['firstName'].hasError('pattern')">Letters only, no special characters.</small>
+            </div>
+            <div class="col-md-4">
+              <label class="field-label">Middle Name</label>
+              <input class="field-input" formControlName="middleName" placeholder="Middle name (optional)"
+                [class.field-readonly]="!isEditing" [class.input-err]="pf['middleName'].touched && pf['middleName'].invalid">
+              <small class="err" *ngIf="pf['middleName'].touched && pf['middleName'].hasError('pattern')">Letters only.</small>
+            </div>
+            <div class="col-md-4">
+              <label class="field-label">Last Name *</label>
+              <input class="field-input" formControlName="lastName" placeholder="Last name"
+                maxlength="30"
+                [class.field-readonly]="!isEditing" [class.input-err]="pf['lastName'].touched && pf['lastName'].invalid">
+              <small class="err" *ngIf="pf['lastName'].touched && pf['lastName'].hasError('required')">Required.</small>
+              <small class="err" *ngIf="pf['lastName'].touched && pf['lastName'].hasError('maxlength')">Maximum 30 characters.</small>
+            </div>
+          </div>
+
+          <!-- ── Email (readonly) ── -->
+          <div class="row g-3 mb-2">
+            <div class="col-12">
+              <label class="field-label">Email Address</label>
+              <input class="field-input field-readonly" formControlName="email">
+              <small class="hint">Email cannot be changed here.</small>
+            </div>
+          </div>
+
+          <!-- ── DOB + Age + Gender + Blood Group ── -->
+          <div class="row g-3 mb-2">
+            <div class="col-md-3">
+              <label class="field-label">Date of Birth</label>
+              <input type="date" class="field-input" formControlName="dob"
+                [class.field-readonly]="!isEditing"
+                (change)="onDobChange($any($event.target).value)">
+            </div>
+            <div class="col-md-2">
+              <label class="field-label">Age</label>
+              <input class="field-input age-readonly" readonly
+                [value]="calculatedAge !== null ? calculatedAge + ' yrs' : '—'">
+            </div>
+            <div class="col-md-4">
+              <label class="field-label">Gender</label>
+              <select class="field-input" formControlName="gender" [class.field-readonly]="!isEditing">
+                <option value="">Select</option>
+                <option>Male</option><option>Female</option>
+                <option>Other</option><option>Prefer Not To Say</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="field-label">Blood Group</label>
+              <select class="field-input" formControlName="bloodGroup" [class.field-readonly]="!isEditing">
+                <option value="">Select</option>
+                <option *ngFor="let bg of bloodGroups" [value]="bg">{{ bg }}</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ── Phone ── -->
+          <div class="row g-3 mb-2">
+            <div class="col-md-4">
+              <label class="field-label">Country Code</label>
+              <select class="field-input" formControlName="phoneCountryCode" [class.field-readonly]="!isEditing"
+                (change)="onPhoneCodeChange($any($event.target).value)">
+                <option *ngFor="let cc of countryCodes" [value]="cc.code">{{ cc.label }}</option>
+              </select>
+            </div>
+            <div class="col-md-8">
+              <label class="field-label">Phone Number</label>
+              <input class="field-input" formControlName="phone" placeholder="10-digit number"
+                [class.field-readonly]="!isEditing"
+                [class.input-err]="pf['phone'].invalid && (pf['phone'].dirty || pf['phone'].touched)"
+                maxlength="10">
+              <small class="err" *ngIf="pf['phone'].dirty && pf['phone'].hasError('pattern')">Enter a valid 10-digit mobile number (must start with 6, 7, 8, or 9).</small>
+            </div>
+          </div>
+
+          <!-- ── Address ── -->
+          <div class="row g-3 mb-2">
+            <div class="col-12">
+              <label class="field-label">Address Line 1 *</label>
+              <input class="field-input" formControlName="addressLine1"
+                placeholder="House / Flat No., Street, Area" maxlength="100"
+                [class.field-readonly]="!isEditing"
+                [class.input-err]="pf['addressLine1'].invalid && (pf['addressLine1'].dirty || pf['addressLine1'].touched)">
+              <small class="err" *ngIf="pf['addressLine1'].touched && pf['addressLine1'].hasError('required')">Address Line 1 is required.</small>
+              <small class="err" *ngIf="pf['addressLine1'].touched && pf['addressLine1'].hasError('minlength')">Minimum 5 characters.</small>
+              <small class="err" *ngIf="pf['addressLine1'].touched && pf['addressLine1'].hasError('maxlength')">Maximum 100 characters.</small>
+              <small class="err" *ngIf="pf['addressLine1'].dirty && pf['addressLine1'].hasError('pattern')">Only letters, numbers, spaces, commas, periods, hyphens, and slashes allowed.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="field-label">Address Line 2</label>
+              <input class="field-input" formControlName="addressLine2"
+                placeholder="Colony / Society (optional)" maxlength="100"
+                [class.field-readonly]="!isEditing"
+                [class.input-err]="pf['addressLine2'].touched && pf['addressLine2'].invalid">
+              <small class="err" *ngIf="pf['addressLine2'].touched && pf['addressLine2'].hasError('maxlength')">Maximum 100 characters.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="field-label">Landmark</label>
+              <input class="field-input" formControlName="landmark"
+                placeholder="Near hospital, metro, school…" maxlength="60"
+                [class.field-readonly]="!isEditing"
+                [class.input-err]="pf['landmark'].touched && pf['landmark'].invalid">
+              <small class="err" *ngIf="pf['landmark'].touched && pf['landmark'].hasError('maxlength')">Maximum 60 characters.</small>
+            </div>
+          </div>
+
+          <!-- ── State / City / Pincode ── -->
+          <div class="country-notice mb-2">
+            <i class="bi bi-geo-fill me-1"></i> Country: <strong>India 🇮🇳</strong>
+          </div>
+          <div class="row g-3 mb-4">
+            <div class="col-md-5">
+              <label class="field-label">State</label>
+              <select class="field-input" formControlName="state"
+                [class.field-readonly]="!isEditing"
+                (change)="isEditing && onStateChange($any($event.target).value)">
+                <option value="">Select State</option>
+                <option *ngFor="let s of states" [value]="s">{{ s }}</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="field-label">City</label>
+              <select class="field-input" formControlName="city"
+                [class.field-readonly]="!isEditing"
+                [disabled]="!isEditing || cities.length === 0">
+                <option value="">{{ cities.length ? 'Select City' : 'Select State first' }}</option>
+                <option *ngFor="let c of cities" [value]="c">{{ c }}</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="field-label">Pincode</label>
+              <input class="field-input" formControlName="pincode" placeholder="6-digit pincode"
+                [class.field-readonly]="!isEditing"
+                [class.input-err]="pf['pincode'].touched && pf['pincode'].invalid"
+                maxlength="6">
+              <small class="err" *ngIf="pf['pincode'].touched && pf['pincode'].hasError('pattern')">6-digit pincode.</small>
+            </div>
+          </div>
+
+          <div class="form-actions" *ngIf="isEditing">
+            <button type="submit" class="btn-primary-action" [disabled]="profileForm.invalid || isSavingProfile">
+              <span *ngIf="!isSavingProfile"><i class="bi bi-check-lg me-1"></i>Save Changes</span>
+              <span *ngIf="isSavingProfile"><span class="spinner-border spinner-border-sm me-1"></span>Saving…</span>
+            </button>
+            <button type="button" class="btn-cancel-edit" (click)="cancelEditing()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── SECURITY TAB ────────────────────────────────── -->
+    <div *ngIf="activeTab === 'security'">
+      <div class="settings-card">
+
+        <div *ngIf="passwordSaved" class="toast-success mb-4">
+          <i class="bi bi-check-circle-fill me-2"></i>Password updated successfully!
+        </div>
+        <div *ngIf="passwordError" class="toast-error mb-4">
+          <i class="bi bi-x-circle-fill me-2"></i>{{ passwordError }}
+        </div>
+
+        <div class="form-section-label">Change Password</div>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()">
+          <div class="row g-3 mb-4">
+            <div class="col-md-6">
+              <label class="field-label">Current Password *</label>
+              <div class="input-eye-wrap">
+                <input class="field-input" [type]="showCurrent ? 'text' : 'password'"
+                       formControlName="currentPassword" placeholder="Enter current password"
+                       (paste)="$event.preventDefault()"
+                       [class.input-err]="pwf['currentPassword'].touched && pwf['currentPassword'].invalid">
+                <button type="button" class="eye-btn" (click)="showCurrent = !showCurrent">
+                  <i class="bi" [class.bi-eye]="!showCurrent" [class.bi-eye-slash]="showCurrent"></i>
+                </button>
+              </div>
+              <small class="err" *ngIf="pwf['currentPassword'].touched && pwf['currentPassword'].hasError('required')">Current password is required.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="field-label">New Password *</label>
+              <div class="input-eye-wrap">
+                <input class="field-input" [type]="showNew ? 'text' : 'password'"
+                       formControlName="newPassword" placeholder="12–18 characters"
+                       (paste)="$event.preventDefault()"
+                       [class.input-err]="pwf['newPassword'].touched && pwf['newPassword'].invalid">
+                <button type="button" class="eye-btn" (click)="showNew = !showNew">
+                  <i class="bi" [class.bi-eye]="!showNew" [class.bi-eye-slash]="showNew"></i>
+                </button>
+              </div>
+              <small class="err" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].hasError('required')">New password is required.</small>
+              <small class="err" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].hasError('minlength')">Minimum 12 characters required.</small>
+              <small class="err" *ngIf="pwf['newPassword'].touched && pwf['newPassword'].hasError('maxlength')">Maximum 18 characters allowed.</small>
+            </div>
+            <div class="col-md-6">
+              <label class="field-label">Confirm New Password *</label>
+              <div class="input-eye-wrap">
+                <input class="field-input" [type]="showConfirm ? 'text' : 'password'"
+                       formControlName="confirmPassword" placeholder="Repeat new password"
+                       (paste)="$event.preventDefault()"
+                       [class.input-err]="pwf['confirmPassword'].touched && (pwf['confirmPassword'].hasError('required') || passwordForm.hasError('mismatch'))">
+                <button type="button" class="eye-btn" (click)="showConfirm = !showConfirm">
+                  <i class="bi" [class.bi-eye]="!showConfirm" [class.bi-eye-slash]="showConfirm"></i>
+                </button>
+              </div>
+              <small class="err" *ngIf="pwf['confirmPassword'].touched && pwf['confirmPassword'].hasError('required')">Please confirm your password.</small>
+              <small class="err" *ngIf="pwf['confirmPassword'].touched && passwordForm.hasError('mismatch')">Passwords do not match.</small>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary-action" [disabled]="passwordForm.invalid || isSavingPassword">
+              <span *ngIf="!isSavingPassword"><i class="bi bi-shield-check me-1"></i>Update Password</span>
+              <span *ngIf="isSavingPassword"><span class="spinner-border spinner-border-sm me-1"></span>Updating…</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── ACCOUNT TAB ─────────────────────────────────── -->
+    <div *ngIf="activeTab === 'account'">
+      <div class="settings-card">
+        <div class="form-section-label">Account Details</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-icon"><i class="bi bi-person-badge"></i></span>
+            <div>
+              <p class="info-key">User ID</p>
+              <p class="info-val">{{ displayUserId }}</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon"><i class="bi bi-envelope"></i></span>
+            <div>
+              <p class="info-key">Email</p>
+              <p class="info-val">{{ displayEmail }}</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon"><i class="bi bi-person-heart"></i></span>
+            <div>
+              <p class="info-key">Account Type</p>
+              <p class="info-val">Patient</p>
+            </div>
+          </div>
+          <div class="info-item">
+            <span class="info-icon"><i class="bi bi-circle-fill" style="color:#1aa37a;font-size:0.7rem;"></i></span>
+            <div>
+              <p class="info-key">Status</p>
+              <p class="info-val" style="color:#1aa37a;">Active</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="danger-zone mt-4">
+          <div class="form-section-label" style="color:#d63030;">Danger Zone</div>
+          <p class="danger-desc">Deleting your account is permanent and cannot be undone. All your appointments and records will be removed.</p>
+          <button class="btn-danger" type="button">
+            <i class="bi bi-trash me-1"></i>Delete Account
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+

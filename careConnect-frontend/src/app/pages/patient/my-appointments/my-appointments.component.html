@@ -1,0 +1,637 @@
+﻿<div class="d-flex">
+
+  <!-- SIDEBAR -->
+  <nav class="fixed-sidebar text-white p-3 d-none d-md-block">
+    <div class="sidebar-brand">
+      <i class="bi bi-heart-pulse-fill"></i>
+      <span>CareConnect</span>
+    </div>
+    <ul class="nav flex-column">
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+          <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-book-appointment" routerLinkActive="active">
+          <i class="bi bi-calendar-plus"></i> Book Nurse
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-appointments" routerLinkActive="active">
+          <i class="bi bi-journal-bookmark-fill"></i> My Appointments
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-my-nurses" routerLinkActive="active">
+          <i class="bi bi-people-fill"></i> My Nurses
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-care-plan" routerLinkActive="active">
+          <i class="bi bi-diagram-3-fill"></i> Care Team
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-medical-records" routerLinkActive="active">
+          <i class="bi bi-journal-medical"></i> Medical Records
+        </a>
+      </li>
+      <li class="nav-item mb-1">
+        <a class="nav-link-custom" routerLink="/patient-emergency" routerLinkActive="active"
+           style="background:rgba(220,38,38,.18);border:1px solid rgba(220,38,38,.35);">
+          <i class="bi bi-exclamation-octagon-fill" style="color:#f87171;"></i>
+          <span style="color:#fca5a5;font-weight:700;">Emergency SOS</span>
+        </a>
+      </li>
+      <div class="sidebar-divider"></div>
+      <li class="nav-item mt-2">
+        <a class="nav-link-custom" routerLink="/patient-settings" routerLinkActive="active">
+          <i class="bi bi-gear"></i> Settings
+        </a>
+      </li>
+      <div class="sidebar-divider mt-auto"></div>
+      <li class="nav-item">
+        <a class="nav-link-custom logout-link" style="cursor:pointer;" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content p-4 w-100">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h4 class="page-title">My Appointments</h4>
+        <p class="page-subtitle">Track and manage your nurse visits</p>
+      </div>
+      <a routerLink="/patient-book-appointment" class="btn-book">
+        <i class="bi bi-plus-lg me-1"></i> Book New
+      </a>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num">{{ appointments.length }}</div>
+          <div class="stat-lbl">Total</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-blue">{{ scheduledCount }}</div>
+          <div class="stat-lbl">Scheduled</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-green">{{ completedCount }}</div>
+          <div class="stat-lbl">Completed</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card text-center">
+          <div class="stat-num c-red">{{ cancelledCount }}</div>
+          <div class="stat-lbl">Cancelled</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILTER TABS -->
+    <div class="tab-row mb-4">
+      <button class="tab-btn" *ngFor="let tab of tabs"
+              [class.tab-active]="activeTab === tab"
+              (click)="activeTab = tab">
+        {{ tabLabels[tab] }}
+        <span class="tab-count" *ngIf="tab !== 'All'">{{ countByStatus(tab) }}</span>
+      </button>
+    </div>
+
+    <!-- ─── PAYMENTS TAB ─────────────────────────────────────── -->
+    <ng-container *ngIf="activeTab === 'Payments'">
+
+      <div *ngIf="isLoadingPayments" class="text-center py-5">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="mt-2 text-muted">Loading payments…</p>
+      </div>
+
+      <div *ngIf="!isLoadingPayments && pendingPayments.length === 0" class="empty-state">
+        <i class="bi bi-check2-circle fs-2 d-block mb-2 text-success"></i>
+        No pending payments. You're all clear!
+      </div>
+
+      <div *ngFor="let group of pendingPayments" class="pay-group-card mb-3">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+          <div>
+            <div class="pay-nurse-name">
+              <i class="bi bi-person-badge me-2" style="color:#1aa37a;"></i>{{ group.nurseName }}
+            </div>
+            <div class="pay-care">{{ group.appointmentCareNeeds }}</div>
+            <div class="pay-shift-count text-muted">
+              {{ group.shifts.length }} shift{{ group.shifts.length !== 1 ? 's' : '' }} completed
+            </div>
+          </div>
+          <div class="text-end">
+            <div class="pay-total">{{ formatAmount(group.totalAmount) }}</div>
+            <div class="text-muted" style="font-size:0.78rem;">Total due</div>
+          </div>
+        </div>
+
+        <!-- Nurse payment details -->
+        <div class="nurse-pay-details mt-3">
+          <div class="pay-detail-row" *ngIf="group.nursePreferredMode === 'UPI' && group.nurseUpiId">
+            <i class="bi bi-phone me-2 text-success"></i>
+            <strong>UPI:</strong>&nbsp; {{ group.nurseUpiId }}
+            <span class="preferred-tag ms-2">Preferred</span>
+          </div>
+          <div class="pay-detail-row" *ngIf="group.nurseBankAccount">
+            <i class="bi bi-bank me-2" style="color:#3b82f6;"></i>
+            <strong>Bank:</strong>&nbsp; {{ group.nurseBankAccount }}
+            <span *ngIf="group.nurseIfsc">&nbsp;· {{ group.nurseIfsc }}</span>
+            <span *ngIf="group.nurseBankName">&nbsp;· {{ group.nurseBankName }}</span>
+          </div>
+          <div class="pay-no-details" *ngIf="!group.nurseUpiId && !group.nurseBankAccount">
+            <i class="bi bi-exclamation-circle me-1"></i>Nurse hasn't added payment details yet. Contact them directly.
+          </div>
+        </div>
+
+        <button class="btn-pay-now mt-3" (click)="openPayModal(group)"
+                [disabled]="!group.nurseUpiId && !group.nurseBankAccount">
+          <i class="bi bi-credit-card-2-front me-2"></i>Mark as Paid — {{ formatAmount(group.totalAmount) }}
+        </button>
+      </div>
+
+    </ng-container>
+
+    <!-- APPOINTMENTS LIST -->
+    <ng-container *ngIf="activeTab !== 'Payments'">
+    <div *ngFor="let appt of filteredAppointments" class="appt-card mb-3">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div class="d-flex align-items-start gap-3">
+          <div class="nurse-avatar">
+            <i class="bi bi-person-fill"></i>
+          </div>
+          <div>
+            <p class="nurse-name">{{ appt.nurseName || 'No nurse assigned yet' }}</p>
+            <p class="nurse-spec">{{ appt.careType }}</p>
+            <div class="appt-meta">
+              <!-- Show latest shift date when shifts exist, otherwise booking date -->
+              <ng-container *ngIf="latestShiftDate(appt.id) as sd; else bookingDate">
+                <span class="shift-date-active">
+                  <i class="bi bi-check2-circle"></i> Last shift: {{ formatShiftDate(sd) }}
+                </span>
+              </ng-container>
+              <ng-template #bookingDate>
+                <span><i class="bi bi-calendar3"></i> {{ appt.date }}</span>
+              </ng-template>
+              <span><i class="bi bi-clock"></i> {{ appt.time }}</span>
+            </div>
+            <!-- Shift progress chips for active appointments -->
+            <div class="shift-chips mt-1" *ngIf="shiftsDoneCount(appt.id) > 0 || pendingConfirmCount(appt.id) > 0">
+              <span class="sch-chip sch-done" *ngIf="shiftsDoneCount(appt.id) > 0">
+                <i class="bi bi-check2-square me-1"></i>{{ shiftsDoneCount(appt.id) }} shift{{ shiftsDoneCount(appt.id) !== 1 ? 's' : '' }} done
+              </span>
+              <span class="sch-chip sch-pending" *ngIf="pendingConfirmCount(appt.id) > 0">
+                <i class="bi bi-hourglass-split me-1"></i>{{ pendingConfirmCount(appt.id) }} awaiting nurse
+              </span>
+            </div>
+            <!-- Applicant badge for PENDING appointments -->
+            <div *ngIf="appt.status === 'PENDING' && appt.applicantCount > 0" class="applicant-badge mt-2">
+              <i class="bi bi-people-fill me-1"></i>
+              {{ appt.applicantCount }} nurse{{ appt.applicantCount !== 1 ? 's' : '' }} applied — tap to select one
+            </div>
+          </div>
+        </div>
+        <div class="d-flex flex-column align-items-end gap-2">
+          <span class="status-badge" [ngClass]="getStatusClass(appt.status)">{{ appt.status | titlecase }}</span>
+          <!-- View Applicants button — only for PENDING with bids -->
+          <button *ngIf="appt.status === 'PENDING' && appt.applicantCount > 0"
+                  class="btn-view-applicants" (click)="viewApplicants(appt)">
+            <i class="bi bi-people me-1"></i>View Applicants
+          </button>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3" *ngIf="appt.status === 'PENDING' || appt.status === 'CONFIRMED'">
+        <button class="btn-cancel" (click)="cancelAppointment(appt.id)">
+          <i class="bi bi-x-circle me-1"></i>Cancel
+        </button>
+        <button class="btn-reschedule" (click)="openReschedule(appt)">
+          <i class="bi bi-arrow-repeat me-1"></i>Reschedule
+        </button>
+      </div>
+
+      <!-- Rating section for COMPLETED appointments -->
+      <div class="mt-3" *ngIf="appt.status === 'COMPLETED' && appt.nurseId">
+        <div *ngIf="appt.patientRating; else rateBtn" class="rating-done-row">
+          <span class="rating-done-label">Your rating:</span>
+          <span class="star-static" *ngFor="let s of starArray()"
+                [class.star-filled]="s <= appt.patientRating">★</span>
+          <span class="rating-done-val">{{ appt.patientRating }}/5</span>
+          <span *ngIf="appt.patientFeedback" class="rating-done-feedback">"{{ appt.patientFeedback }}"</span>
+        </div>
+        <ng-template #rateBtn>
+          <button class="btn-rate" (click)="openRating(appt)">
+            <i class="bi bi-star-fill me-1"></i>Rate Your Nurse
+          </button>
+        </ng-template>
+      </div>
+    </div>
+
+    <div *ngIf="filteredAppointments.length === 0" class="empty-state">
+      <i class="bi bi-calendar-x fs-2 d-block mb-2"></i>
+      No {{ activeTab === 'All' ? '' : activeTab.toLowerCase() }} appointments found.
+    </div>
+    </ng-container>
+
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="pay-modal-backdrop" *ngIf="payModal" (click)="closePayModal()"></div>
+<div class="pay-modal-box" *ngIf="payModal">
+  <div class="pay-modal-header">
+    <h6><i class="bi bi-credit-card-2-front me-2 text-success"></i>Confirm Payment</h6>
+    <button class="rs-close" (click)="closePayModal()"><i class="bi bi-x-lg"></i></button>
+  </div>
+  <div class="pay-modal-body">
+    <div class="pay-summary-box mb-3">
+      <div class="d-flex justify-content-between">
+        <span class="text-muted">Nurse</span>
+        <strong>{{ payModal.nurseName }}</strong>
+      </div>
+      <div class="d-flex justify-content-between">
+        <span class="text-muted">Shifts</span>
+        <span>{{ payModal.shifts.length }}</span>
+      </div>
+      <div class="d-flex justify-content-between mt-1">
+        <span class="text-muted">Total Amount</span>
+        <strong class="text-success" style="font-size:1.1rem;">{{ formatAmount(payModal.totalAmount) }}</strong>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label class="pay-mode-label">Select Payment Method</label>
+      <div class="d-flex gap-2 mt-2">
+        <label class="pay-mode-pill" [class.pay-mode-active]="selectedPayMethod === 'UPI'"
+               *ngIf="payModal.nurseUpiId">
+          <input type="radio" [(ngModel)]="selectedPayMethod" value="UPI" style="display:none;">
+          <i class="bi bi-phone me-1"></i> UPI
+        </label>
+        <label class="pay-mode-pill" [class.pay-mode-active]="selectedPayMethod === 'BANK_TRANSFER'"
+               *ngIf="payModal.nurseBankAccount">
+          <input type="radio" [(ngModel)]="selectedPayMethod" value="BANK_TRANSFER" style="display:none;">
+          <i class="bi bi-bank me-1"></i> Bank Transfer
+        </label>
+      </div>
+    </div>
+
+    <!-- Transfer details -->
+    <div class="transfer-info mb-3">
+      <div class="text-muted mb-1" style="font-size:0.8rem;">Transfer to:</div>
+      <div *ngIf="selectedPayMethod === 'UPI' && payModal.nurseUpiId">
+        <i class="bi bi-phone me-2 text-success"></i><strong>{{ payModal.nurseUpiId }}</strong>
+      </div>
+      <div *ngIf="selectedPayMethod === 'BANK_TRANSFER' && payModal.nurseBankAccount">
+        <i class="bi bi-bank me-2" style="color:#3b82f6;"></i>
+        <strong>{{ payModal.nurseBankAccount }}</strong>
+        <span *ngIf="payModal.nurseIfsc"> · {{ payModal.nurseIfsc }}</span>
+        <span *ngIf="payModal.nurseBankName"> · {{ payModal.nurseBankName }}</span>
+      </div>
+      <div class="info-note mt-2" style="font-size:0.78rem;">
+        <i class="bi bi-info-circle me-1"></i>
+        Transfer manually using the above details, then click Confirm.
+      </div>
+    </div>
+
+    <div class="pay-modal-success" *ngIf="paySuccess">
+      <i class="bi bi-check-circle-fill me-2"></i>{{ paySuccess }}
+    </div>
+    <div class="text-danger small mb-2" *ngIf="paymentError">{{ paymentError }}</div>
+
+    <div class="d-flex gap-2">
+      <button class="btn-confirm-pay" (click)="confirmPayment()" [disabled]="isProcessingPayment">
+        <span *ngIf="!isProcessingPayment"><i class="bi bi-check2-circle me-1"></i>Confirm Payment</span>
+        <span *ngIf="isProcessingPayment"><span class="spinner-border spinner-border-sm me-1"></span>Processing…</span>
+      </button>
+      <button class="btn-cancel-pay" (click)="closePayModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLICANTS PANEL BACKDROP -->
+<div class="applicants-backdrop" *ngIf="applicantsTarget" (click)="closeApplicants()"></div>
+
+<!-- APPLICANTS PANEL -->
+<div class="applicants-panel" *ngIf="applicantsTarget">
+  <div class="applicants-header">
+    <div>
+      <h6 class="mb-0">Nurse Applicants</h6>
+      <small class="text-muted">{{ applicantsTarget.careType }} · {{ applicantsTarget.date }} {{ applicantsTarget.time }}</small>
+    </div>
+    <button class="rs-close" (click)="closeApplicants()"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <div class="applicants-body">
+
+    <div *ngIf="loadingApplicants" class="text-center py-4">
+      <div class="spinner-border text-primary spinner-border-sm"></div>
+      <p class="small text-muted mt-2">Loading applicants…</p>
+    </div>
+
+    <div *ngIf="applicantsError" class="alert alert-danger py-2 px-3 small">{{ applicantsError }}</div>
+
+    <ng-container *ngIf="!loadingApplicants">
+      <div *ngFor="let app of applicants" class="applicant-card mb-3">
+        <div class="d-flex align-items-start gap-3">
+          <div class="nurse-avatar-sm"><i class="bi bi-person-fill"></i></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2 flex-wrap">
+              <p class="appl-name mb-0">{{ app.nurseName }}</p>
+              <span class="compat-badge" [ngClass]="compatibilityClass(compatibilityScore(app))">
+                <i class="bi bi-check2-circle me-1"></i>{{ compatibilityScore(app) }}% · {{ compatibilityLabel(compatibilityScore(app)) }}
+              </span>
+            </div>
+            <div class="appl-meta mt-1">
+              <span *ngIf="app.nurseSpecialization"><i class="bi bi-tag me-1"></i>{{ app.nurseSpecialization }}</span>
+              <span *ngIf="app.nurseExperience"><i class="bi bi-briefcase me-1"></i>{{ app.nurseExperience }} yrs exp</span>
+              <span *ngIf="app.nurseCredentials?.length"><i class="bi bi-patch-check me-1"></i>{{ app.nurseCredentials.length }} credential(s)</span>
+            </div>
+            <div class="appl-salary" *ngIf="app.salaryExpectation">
+              <i class="bi bi-cash-coin me-1"></i>₹{{ app.salaryExpectation | number }} per shift
+            </div>
+            <p class="appl-note" *ngIf="app.note">{{ app.note }}</p>
+          </div>
+        </div>
+        <!-- Action buttons -->
+        <div class="appl-actions mt-2">
+          <button class="btn-view-profile" (click)="viewNurseDetail(app)">
+            <i class="bi bi-person-lines-fill me-1"></i>View Profile
+          </button>
+          <button class="btn-select-nurse"
+                  [disabled]="acceptingApplicationId === app.id"
+                  (click)="selectNurse(app.id)">
+            <span *ngIf="acceptingApplicationId !== app.id"><i class="bi bi-check2-circle me-1"></i>Select Nurse</span>
+            <span *ngIf="acceptingApplicationId === app.id"><span class="spinner-border spinner-border-sm me-1"></span>Selecting…</span>
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="applicants.length === 0" class="text-center py-4 text-muted small">
+        <i class="bi bi-people fs-4 d-block mb-2"></i>No nurses have applied yet. Check back later.
+      </div>
+    </ng-container>
+  </div>
+
+  <!-- ── NURSE DETAIL VIEW (slides on top of applicants panel) ── -->
+  <div class="nurse-detail-overlay" *ngIf="selectedApplicant">
+    <div class="nurse-detail-header">
+      <button class="nd-back-btn" (click)="closeNurseDetail()">
+        <i class="bi bi-arrow-left me-1"></i>Back
+      </button>
+      <h6 class="mb-0">Nurse Profile</h6>
+      <div style="width:60px"></div>
+    </div>
+
+    <div class="nurse-detail-body">
+
+      <!-- Top identity -->
+      <div class="nd-identity mb-3">
+        <div class="nd-avatar"><i class="bi bi-person-fill"></i></div>
+        <div>
+          <p class="nd-name">{{ selectedApplicant.nurseName }}</p>
+          <p class="nd-spec" *ngIf="selectedApplicant.nurseSpecialization">{{ selectedApplicant.nurseSpecialization }}</p>
+          <div class="nd-rating" *ngIf="selectedApplicant.nurseRating">
+            <i class="bi bi-star-fill me-1" style="color:#f59e0b"></i>{{ selectedApplicant.nurseRating | number:'1.1-1' }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Compatibility score -->
+      <div class="nd-compat-bar mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+          <span class="nd-label">Compatibility with your request</span>
+          <span class="compat-badge" [ngClass]="compatibilityClass(compatibilityScore(selectedApplicant))">
+            {{ compatibilityScore(selectedApplicant) }}% — {{ compatibilityLabel(compatibilityScore(selectedApplicant)) }}
+          </span>
+        </div>
+        <div class="compat-track">
+          <div class="compat-fill" [ngClass]="compatibilityClass(compatibilityScore(selectedApplicant))"
+               [style.width.%]="compatibilityScore(selectedApplicant)"></div>
+        </div>
+      </div>
+
+      <!-- Salary chip -->
+      <div class="nd-salary-banner mb-4" *ngIf="selectedApplicant.salaryExpectation">
+        <i class="bi bi-cash-coin me-2"></i>
+        Charges <strong>₹{{ selectedApplicant.salaryExpectation | number }}</strong> per shift
+      </div>
+
+      <!-- Professional details -->
+      <div class="nd-section">
+        <div class="nd-section-title"><i class="bi bi-person-badge-fill me-2"></i>Professional Details</div>
+        <div class="nd-grid">
+          <div class="nd-item" *ngIf="selectedApplicant.nurseExperience">
+            <span class="nd-label">Experience</span>
+            <span class="nd-value">{{ selectedApplicant.nurseExperience }} years</span>
+          </div>
+          <div class="nd-item" *ngIf="selectedApplicant.nurseLicenseNumber">
+            <span class="nd-label">License No.</span>
+            <span class="nd-value">{{ selectedApplicant.nurseLicenseNumber }}</span>
+          </div>
+          <div class="nd-item" *ngIf="selectedApplicant.nurseEducation">
+            <span class="nd-label">Education</span>
+            <span class="nd-value">{{ selectedApplicant.nurseEducation }}</span>
+          </div>
+          <div class="nd-item" *ngIf="selectedApplicant.nurseAvailability">
+            <span class="nd-label">Availability</span>
+            <span class="nd-value">{{ selectedApplicant.nurseAvailability }}</span>
+          </div>
+        </div>
+        <div class="nd-item mt-2" *ngIf="selectedApplicant.nurseExpertise">
+          <span class="nd-label">Skills / Expertise</span>
+          <span class="nd-value">{{ selectedApplicant.nurseExpertise }}</span>
+        </div>
+      </div>
+
+      <!-- Contact -->
+      <div class="nd-section" *ngIf="selectedApplicant.nursePhone || selectedApplicant.nurseEmail">
+        <div class="nd-section-title"><i class="bi bi-telephone-fill me-2"></i>Contact</div>
+        <div class="nd-grid">
+          <div class="nd-item" *ngIf="selectedApplicant.nursePhone">
+            <span class="nd-label">Phone</span>
+            <span class="nd-value">{{ selectedApplicant.nursePhone }}</span>
+          </div>
+          <div class="nd-item" *ngIf="selectedApplicant.nurseEmail">
+            <span class="nd-label">Email</span>
+            <span class="nd-value">{{ selectedApplicant.nurseEmail }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previous Employment -->
+      <div class="nd-section" *ngIf="selectedApplicant.nursePreviousEmployment">
+        <div class="nd-section-title"><i class="bi bi-building me-2"></i>Previous Employment</div>
+        <p class="nd-text">{{ selectedApplicant.nursePreviousEmployment }}</p>
+      </div>
+
+      <!-- References -->
+      <div class="nd-section" *ngIf="selectedApplicant.nurseReferences">
+        <div class="nd-section-title"><i class="bi bi-people-fill me-2"></i>References</div>
+        <p class="nd-text">{{ selectedApplicant.nurseReferences }}</p>
+      </div>
+
+      <!-- Credentials -->
+      <div class="nd-section" *ngIf="selectedApplicant.nurseCredentials?.length">
+        <div class="nd-section-title"><i class="bi bi-patch-check-fill me-2"></i>Credentials & Certifications</div>
+        <div class="cred-list">
+          <div class="cred-item" *ngFor="let c of selectedApplicant.nurseCredentials">
+            <div class="cred-top">
+              <span class="cred-name">{{ c.credentialType }}</span>
+              <span class="cred-status" [ngClass]="c.status === 'ACTIVE' ? 'cred-active' : 'cred-expired'">
+                {{ c.status || 'Active' }}
+              </span>
+            </div>
+            <div class="cred-meta">
+              <span *ngIf="c.issuedBy"><i class="bi bi-building me-1"></i>{{ c.issuedBy }}</span>
+              <span *ngIf="c.issuedDate"><i class="bi bi-calendar-check me-1"></i>Issued: {{ c.issuedDate | date:'MMM yyyy' }}</span>
+              <span *ngIf="c.expiryDate"><i class="bi bi-calendar-event me-1"></i>Expires: {{ c.expiryDate | date:'MMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nd-section" *ngIf="!selectedApplicant.nurseCredentials?.length">
+        <div class="nd-section-title"><i class="bi bi-patch-check me-2"></i>Credentials</div>
+        <p class="text-muted small">No credentials uploaded yet.</p>
+      </div>
+
+      <!-- Cover note -->
+      <div class="nd-section" *ngIf="selectedApplicant.note">
+        <div class="nd-section-title"><i class="bi bi-chat-left-text-fill me-2"></i>Message from Nurse</div>
+        <p class="nd-text">{{ selectedApplicant.note }}</p>
+      </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="nurse-detail-footer">
+      <button class="nd-btn-back" (click)="closeNurseDetail()">Back to List</button>
+      <button class="nd-btn-select"
+              [disabled]="acceptingApplicationId === selectedApplicant.id"
+              (click)="selectNurse(selectedApplicant.id)">
+        <span *ngIf="acceptingApplicationId !== selectedApplicant.id">
+          <i class="bi bi-check2-circle me-1"></i>Select this Nurse
+        </span>
+        <span *ngIf="acceptingApplicationId === selectedApplicant.id">
+          <span class="spinner-border spinner-border-sm me-1"></span>Selecting…
+        </span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- RATING MODAL -->
+<div class="rs-overlay" *ngIf="ratingTarget" (click)="closeRating()">
+  <div class="rs-modal rating-modal" (click)="$event.stopPropagation()">
+    <div class="rs-modal-header">
+      <h6 class="rs-modal-title"><i class="bi bi-star-fill me-2 text-warning"></i>Rate Your Nurse</h6>
+      <button class="rs-close-btn" (click)="closeRating()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="rs-modal-body">
+      <div *ngIf="ratingSuccess" class="alert alert-success py-2 text-center">
+        <i class="bi bi-check-circle-fill me-2"></i>Thank you for your feedback!
+      </div>
+      <ng-container *ngIf="!ratingSuccess">
+        <p class="rating-nurse-name">Nurse: <strong>{{ ratingTarget.nurseName }}</strong></p>
+        <p class="rating-appt-info">{{ ratingTarget.careType }} · {{ ratingTarget.date }}</p>
+
+        <div class="star-picker mb-3">
+          <span *ngFor="let s of starArray()"
+                class="star-pick"
+                [class.star-active]="s <= (ratingHover || ratingValue)"
+                (mouseenter)="ratingHover = s"
+                (mouseleave)="ratingHover = 0"
+                (click)="ratingValue = s">★</span>
+          <span class="star-pick-label" *ngIf="ratingValue > 0">
+            {{ ['','Poor','Fair','Good','Very Good','Excellent'][ratingValue] }}
+          </span>
+        </div>
+
+        <label class="emr-label">Feedback <span class="text-muted small">(optional)</span></label>
+        <textarea class="rs-input" rows="3" [(ngModel)]="ratingFeedback"
+                  placeholder="Share your experience with this nurse…"
+                  maxlength="300"></textarea>
+
+        <div *ngIf="ratingError" class="alert alert-danger py-2 mt-2 small">{{ ratingError }}</div>
+
+        <div class="d-flex gap-2 mt-3">
+          <button class="rs-confirm-btn" (click)="submitRating()" [disabled]="isRating">
+            <span *ngIf="!isRating"><i class="bi bi-send-fill me-1"></i>Submit Rating</span>
+            <span *ngIf="isRating"><span class="spinner-border spinner-border-sm me-1"></span>Submitting…</span>
+          </button>
+          <button class="rs-cancel-btn" (click)="closeRating()">Cancel</button>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+<!-- RESCHEDULE MODAL -->
+<div class="rs-overlay" *ngIf="rescheduleTarget" (click)="closeReschedule()">
+  <div class="rs-modal" (click)="$event.stopPropagation()">
+
+    <div class="rs-header">
+      <div>
+        <h6 class="rs-title">Reschedule Appointment</h6>
+        <p class="rs-sub">{{ rescheduleTarget.nurseName }} &middot; {{ rescheduleTarget.careType }}</p>
+      </div>
+      <button class="rs-close" (click)="closeReschedule()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <!-- Current date info -->
+    <div class="rs-current">
+      <i class="bi bi-calendar3 me-2"></i>
+      Current: <strong>{{ rescheduleTarget.date }}</strong> at <strong>{{ rescheduleTarget.time }}</strong>
+    </div>
+
+    <div class="rs-body">
+      <p class="rs-field-label">New Date *</p>
+      <input type="date" class="rs-input" [(ngModel)]="rescheduleDate" [min]="today">
+
+      <p class="rs-field-label mt-3">New Time *</p>
+      <div class="rs-time-picker">
+        <select class="rs-seg" [(ngModel)]="rescheduleHour">
+          <option *ngFor="let h of hours" [value]="h">{{ h }}</option>
+        </select>
+        <span class="rs-colon">:</span>
+        <select class="rs-seg" [(ngModel)]="rescheduleMinute">
+          <option *ngFor="let m of minutes" [value]="m">{{ m }}</option>
+        </select>
+        <div class="rs-ampm">
+          <button type="button" class="rs-ampm-btn" [class.rs-ampm-active]="rescheduleAmPm === 'AM'"
+                  (click)="rescheduleAmPm = 'AM'">AM</button>
+          <button type="button" class="rs-ampm-btn" [class.rs-ampm-active]="rescheduleAmPm === 'PM'"
+                  (click)="rescheduleAmPm = 'PM'">PM</button>
+        </div>
+      </div>
+
+      <div *ngIf="rescheduleError" class="rs-error mt-2">
+        <i class="bi bi-exclamation-circle me-1"></i>{{ rescheduleError }}
+      </div>
+    </div>
+
+    <div class="rs-footer">
+      <button class="rs-btn-confirm" (click)="confirmReschedule()" [disabled]="isRescheduling">
+        <span *ngIf="!isRescheduling"><i class="bi bi-check-circle me-1"></i>Confirm Reschedule</span>
+        <span *ngIf="isRescheduling"><span class="spinner-border spinner-border-sm me-1"></span>Rescheduling…</span>
+      </button>
+      <button class="rs-btn-cancel" (click)="closeReschedule()">Cancel</button>
+    </div>
+
+  </div>
+</div>
+

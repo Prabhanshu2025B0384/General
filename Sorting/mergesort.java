@@ -1,55 +1,38 @@
 import java.util.Arrays;
 
-
 public class mergesort {
-    public static void main(String[] args){
-        int[] h={12,4,13,6,7};
-
-
-
-        System.out.print(Arrays.toString(sort(h)));
-
+    public static void main(String[] args) {
+        int[] arr = {6, 5, 4, 3, 2, 1};
+        mergesort(arr, 0, arr.length - 1);
+        System.out.println(Arrays.toString(arr));
     }
-    static int[] sort(int[] arr){
-        if(arr.length==1){
-            return arr;
-        }
-        int mid=(arr.length)/2;
-        int [] left=sort(Arrays.copyOfRange(arr, 0,mid ));
-        int [] right=sort(Arrays.copyOfRange(arr, mid,arr.length ));
-
-        return merge(left,right);
+    static void mergesort(int[] arr, int low, int high) {
+        if (low >= high) return;
+        int mid = low + (high - low) / 2;
+        mergesort(arr, low, mid);
+        mergesort(arr, mid + 1, high);
+        merge(arr, low, mid, high);
     }
-    static int[] merge(int[] L,int[] R){
-        
-        int[] arr=new int[L.length+R.length];
-        int i=0;
-        int j=0;
-        int k=0;
-        while(i<L.length&&j<R.length) {
-            if (L[i] < R[j]) {
-                arr[k] = L[i];
-                i++;
-                k++;
+    static void merge(int[] arr, int low, int mid, int high) {
+        int[] temp = new int[high - low + 1];
+        int i = low, j = mid + 1, k = 0;
+
+        while (i <= mid && j <= high) {
+            if (arr[i] <= arr[j]) {
+                temp[k++] = arr[i++];
             } else {
-                arr[k] = R[j];
-                j++;
-                k++;
+                temp[k++] = arr[j++];
             }
         }
-        {while(i<L.length){
-                arr[k]=L[i];
-                i++;
-                k++;
-            }
-            while(j<R.length){
-                arr[k]=R[j];
-                j++;
-                k++;
+        while (i <= mid) {
+            temp[k++] = arr[i++];
         }
-        
-    }
-    return arr;
-}
-}
+        while (j <= high) {
+            temp[k++] = arr[j++];
+        }
 
+        for (int x = 0; x < temp.length; x++) {
+            arr[low + x] = temp[x];
+        }
+    }
+}

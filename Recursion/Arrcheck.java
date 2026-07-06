@@ -1,10 +1,8 @@
 public class Arrcheck {
     public static void main(String[] args) {
-        int[] arr={12,2,4,6,8,10};
-        if(check(arr,0)){
-            System.out.println("Array is sorted");
-        }
-        else System.out.println("Array is not sorted");
+        float a=5,b=2;
+        float x=(int)(a/b);
+        System.out.println(x);
     }
     static boolean check(int[] arr, int k){
         if(k==arr.length-1){

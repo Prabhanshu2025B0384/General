@@ -3,7 +3,7 @@ public class selectionsort{
     public static void main(String[] args){
         int[] a={3,1,5,3,2};
         int n=a.length;
-        for(int i=0;i<n-1;i++){
+        for(int i=0;i<n;i++){
             int min=a[i];
             int index=i;
             for(int j=i;j<n;j++){

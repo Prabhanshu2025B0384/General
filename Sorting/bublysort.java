@@ -4,19 +4,19 @@ public class bublysort{
         int[] arr={1,4,3,67,34};
         int n=arr.length;
         for(int i=0;i<n;i++){
-            boolean swap =true;
-            for(int j=0;j<n-1-i;j++){
+            boolean swap=true;
+            for(int j=0;j<n-i-1;j++){
                 if(arr[j]>arr[j+1]){
-                    int temp=arr[j];
+                    swap=false;
+                    int  temp=arr[j];
                     arr[j]=arr[j+1];
                     arr[j+1]=temp;
-                    swap =false;
                 }
             }
             if(swap){
                 break;
             }
         }
-        System.out.print(Arrays.toString(arr));
+        System.out.println(Arrays.toString(arr));
     }
 }

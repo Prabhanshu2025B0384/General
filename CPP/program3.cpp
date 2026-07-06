@@ -1,15 +1,24 @@
-#include <iostream>
+#include <bits/stdc++.h>
 using namespace std;
-void swap(int &a,int &b) {
-    int t = a;
-    a = b;
-    b = t;
-}
 int main() {
-    int i,j;
-    cin>>i>>j;
-    cout<<"before swapping "<<i<<" "<<j<<endl;
-    swap(i,j);
-    cout<<"after swapping "<<i<<" "<<j;
+    for (int i = 1; i <= 8; i++) {
+        int star;
+        if (i <= 4) {
+            star = i;
+        }
+        else {
+            star = 8 - i;
+        }
+        for (int k = 1; k <= star; k++) {
+            cout << "*";
+        }
+        for (int s = 1; s <= 8 - (star * 2); s++) {
+            cout << " ";
+        }
+        for (int q = 1; q <= star; q++) {
+            cout << "*";
+        }
+        cout << endl;
+    }
     return 0;
 }

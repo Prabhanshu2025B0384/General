@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="0cdccabc-df0a-40bd-9186-4300dd40dbbc" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../CPP/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/main.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../CPP/program2.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/program2.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../CPP/program3.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/program3.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../CPP/program4.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/program4.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../CPP/program5.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/program5.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../CPP/program6.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/../CPP/program6.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../DSA/Prabhanshu/LL.java" beforeDir="false" afterPath="$PROJECT_DIR$/../DSA/Prabhanshu/LL.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../DSA/Prabhanshu/main.java" beforeDir="false" afterPath="$PROJECT_DIR$/../DSA/Prabhanshu/main.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Paindrome.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/ceiling.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/fibonacci.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/lowerbound.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/reverse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Recursion/Arrcheck.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Recursion/Arrcheck.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Sorting/bublysort.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Sorting/bublysort.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Sorting/javaaa.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Sorting/mergesort.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Sorting/mergesort.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Sorting/selectionsort.java" beforeDir="false" afterPath="$PROJECT_DIR$/../Sorting/selectionsort.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Webdev" beforeDir="false" afterPath="$PROJECT_DIR$/../Webdev" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/Arrcheck.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/Arrcheck.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/Paindrome.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/LL$Node.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/LL$Node.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/LL.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/LL.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/main.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/Prabhanshu/main.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/bublysort.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/bublysort.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/fibonacci.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/fibonacci.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/javaaa.class" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/mergesort.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/mergesort.class" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../out/production/Coding/selectionsort.class" beforeDir="false" afterPath="$PROJECT_DIR$/../out/production/Coding/selectionsort.class" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="JUnit5 Test Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 0
+}</component>
+  <component name="ProjectId" id="3Dwgo6frdvcXd7uII8VqKPPcPsK" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrary&quot;: &quot;JUnit5&quot;,
+    &quot;com.intellij.testIntegration.createTest.CreateTestDialog.defaultLibrarySuperClass.JUnit5&quot;: &quot;&quot;,
+    &quot;create.test.in.the.same.root&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/idonp/Desktop/Coding/Java&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CreateTestDialog.Recents.Supers">
+      <recent name="" />
+    </key>
+    <key name="CreateTestDialog.RecentsKey">
+      <recent name="" />
+    </key>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-9823dce3aa75-bf35d07a577b-intellij.indexing.shared.core-IU-252.25557.131" />
+        <option value="bundled-js-predefined-d6986cc7102b-b598e85cdad2-JavaScript-IU-252.25557.131" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="0cdccabc-df0a-40bd-9186-4300dd40dbbc" name="Changes" comment="" />
+      <created>1779198717411</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1779198717411</updated>
+      <workItem from="1779198718623" duration="22000" />
+      <workItem from="1780567992874" duration="177000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

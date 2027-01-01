@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+        http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+    <bean id="gun"  class="org.example.Gun">
+<!--        <property name="bullets" value="34"/>-->
+        <constructor-arg value="34"/>
+<!--index-->
+<!--        property name=ramchuri ref=chura-->
+    </bean>
+    <bean id="gun1"  class="org.example.Gun">
+
+    </bean>
+    <bean id="chura"  class="org.example.ramChuri">
+
+    </bean>
+</beans>

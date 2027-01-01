@@ -1,0 +1,2082 @@
+ANTIGRAVITY PROMPT ENGINEERING
+BEST PRACTICES, TIPS & TRICKS
+================================
+
+Purpose
+-------
+This is a project-agnostic operating manual for getting the highest-quality
+results from Google Antigravity when using it for software engineering,
+research, debugging, refactoring, architecture, documentation, and long
+multi-step tasks.
+
+It is NOT a project specification and intentionally contains no assumptions
+about language, framework, database, repository, or application domain.
+
+The central principle is:
+
+    Give the agent enough context to reason correctly,
+    constrain what it is allowed to change,
+    make it verify its work,
+    and separate exploration/planning from execution when complexity warrants it.
+
+======================================================================
+1. THE CORE PROMPT FORMULA
+======================================================================
+
+For non-trivial work, structure the prompt as:
+
+    CONTEXT
+    → OBJECTIVE
+    → CONSTRAINTS
+    → SCOPE
+    → REQUIRED BEHAVIOR
+    → VERIFICATION
+    → DELIVERABLE
+    → STOP CONDITION
+
+Example:
+
+    Context:
+    We need to change the authentication flow in this repository.
+
+    Objective:
+    Add refresh-token rotation.
+
+    Constraints:
+    - Preserve the existing public API.
+    - Do not change unrelated modules.
+    - Follow existing project conventions.
+    - Do not introduce a new dependency unless necessary.
+
+    Scope:
+    Inspect the authentication module, token service, configuration,
+    persistence layer, tests, and relevant documentation.
+
+    Required behavior:
+    1. Explore the existing implementation first.
+    2. Identify the affected files.
+    3. Explain the current flow.
+    4. Produce an implementation plan.
+    5. Implement only after the plan is coherent.
+    6. Add/update tests.
+
+    Verification:
+    Run the relevant test suite, build, formatter, and static checks.
+    If something fails, diagnose and fix it rather than merely reporting it.
+
+    Deliverable:
+    Working implementation + tests + concise summary of changed files.
+
+    Stop condition:
+    Stop after verification passes and the requested behavior is implemented.
+    Do not perform unrelated cleanup.
+
+This is much stronger than:
+
+    "Add refresh token support."
+
+======================================================================
+2. THE MOST IMPORTANT RULE: DON'T MAKE THE AGENT GUESS
+======================================================================
+
+Agents are strongest when the uncertainty is reduced before execution.
+
+Bad:
+
+    "Fix the API."
+
+Better:
+
+    "Investigate why GET /users returns 500.
+     Reproduce the failure.
+     Trace the request through controller → service → repository.
+     Identify the root cause before changing code.
+     Then implement the smallest correct fix and run the relevant tests."
+
+Best:
+
+    "Investigate GET /users returning HTTP 500.
+
+     First:
+     - inspect the controller, service, repository, entity, DTOs,
+       exception handling, and relevant tests;
+     - reproduce the error if possible;
+     - identify the exact root cause;
+     - explain the root cause and affected files.
+
+     Do not modify code during investigation.
+
+     Then produce a short implementation plan.
+
+     After the plan is internally consistent, implement the smallest
+     change that fixes the root cause.
+
+     Finally run the relevant tests/build and verify that no regression
+     was introduced."
+
+The pattern is:
+
+    OBSERVE → UNDERSTAND → PLAN → CHANGE → VERIFY
+
+======================================================================
+3. WHEN TO USE /PLAN
+======================================================================
+
+Use Antigravity's planning mode for:
+
+- multi-file features
+- refactors
+- database migrations
+- authentication/security changes
+- architecture changes
+- dependency upgrades
+- unclear requirements
+- bugs whose root cause is not yet known
+- changes affecting multiple modules
+- tasks with several valid implementation strategies
+
+The official documentation describes /plan as an exploration and planning
+phase that analyzes the workspace, identifies dependencies and decisions,
+creates a reviewable Implementation Plan, and lets the user steer it before
+execution. citeturn0search12
+
+Do NOT use a huge planning ritual for a trivial change such as:
+
+    "Rename this variable."
+
+Use planning proportional to risk.
+
+Useful pattern:
+
+    /plan
+
+    Goal:
+    [precise goal]
+
+    Requirements:
+    [requirements]
+
+    Constraints:
+    [constraints]
+
+    Before proposing the plan, inspect the existing implementation and
+    identify the files and architectural boundaries involved.
+
+======================================================================
+4. EXPLORE FIRST FOR UNKNOWN CODE
+======================================================================
+
+When you don't know how the repository works, do not immediately say:
+
+    "Implement X."
+
+Instead say:
+
+    "Explore how X currently works in this repository.
+     Do not modify anything.
+     Identify:
+     - entry points
+     - relevant files
+     - data flow
+     - dependencies
+     - tests
+     - configuration
+     - existing conventions
+     - likely extension point
+
+     Then summarize the current architecture and tell me where X should
+     be implemented."
+
+This prevents the agent from inventing architecture that already exists.
+
+======================================================================
+5. GIVE THE AGENT A DEFINITION OF DONE
+======================================================================
+
+A task is much more reliable when "done" is measurable.
+
+Weak:
+
+    "Make the feature production ready."
+
+Strong:
+
+    "Done means:
+     - endpoint returns the specified response;
+     - validation rejects invalid input;
+     - unit tests cover success and failure cases;
+     - integration test covers the complete request;
+     - formatter passes;
+     - build passes;
+     - no unrelated files are modified."
+
+The definition of done should contain observable conditions.
+
+======================================================================
+6. ALWAYS SPECIFY WHAT MUST NOT CHANGE
+======================================================================
+
+This is one of the most useful techniques for preventing agent drift.
+
+Examples:
+
+    Do not modify the database schema.
+
+    Do not change the public API.
+
+    Do not upgrade dependencies.
+
+    Do not refactor unrelated code.
+
+    Do not rename existing endpoints.
+
+    Do not change the UI design system.
+
+    Do not replace the existing state-management solution.
+
+    Do not create a second implementation of an existing service.
+
+Negative constraints are especially valuable during refactoring.
+
+======================================================================
+7. CONTROL SCOPE EXPLICITLY
+======================================================================
+
+Use three levels:
+
+    MUST CHANGE
+    MAY CHANGE
+    MUST NOT CHANGE
+
+Example:
+
+    MUST CHANGE:
+    - auth middleware
+    - token service
+    - auth tests
+
+    MAY CHANGE:
+    - auth DTOs if required by the existing architecture
+
+    MUST NOT CHANGE:
+    - unrelated controllers
+    - database schema
+    - frontend
+
+This reduces accidental expansion.
+
+======================================================================
+8. TARGET FILES WHEN YOU KNOW THEM
+======================================================================
+
+Antigravity supports @-mention/path targeting in its prompt interface.
+Official guidance recommends using target-file references to provide
+high-fidelity context and narrow the agent's search boundary.
+
+Instead of:
+
+    "Fix the authentication problem."
+
+Use:
+
+    "Investigate @src/auth/AuthService.ts,
+     @src/auth/AuthController.ts,
+     @src/auth/AuthRepository.ts,
+     and the associated tests."
+
+Then explicitly say:
+
+    "You may inspect other files if necessary, but do not modify them
+     unless the implementation genuinely requires it."
+
+This gives the agent both focus and permission to expand its investigation
+when justified.
+
+======================================================================
+9. DO NOT OVER-CONSTRAIN FILE ACCESS
+======================================================================
+
+There is a difference between:
+
+    "Start with these files."
+
+and:
+
+    "You are forbidden from looking anywhere else."
+
+The first provides focus.
+
+The second can cause incorrect conclusions if the actual dependency lives
+elsewhere.
+
+Prefer:
+
+    "Start with these files. Expand the inspection boundary if the
+     dependency graph requires it."
+
+======================================================================
+10. USE RULES FOR PERSISTENT CONSTRAINTS
+======================================================================
+
+Do not repeat the same architectural instructions in every prompt.
+
+Move stable project-wide constraints into Antigravity Rules.
+
+Examples:
+
+- coding conventions
+- architecture boundaries
+- forbidden dependencies
+- testing commands
+- naming conventions
+- security requirements
+- formatting rules
+- directory ownership
+- API conventions
+
+Official Antigravity documentation describes Rules as persistent
+instructions and constraints that are automatically discovered and injected
+into agent context. Rules are cumulative, with more specific directory rules
+taking precedence when instructions conflict. citeturn0search1turn0search5
+
+Use Rules for:
+
+    "Always..."
+
+    "Never..."
+
+    "All modules must..."
+
+    "This directory owns..."
+
+Do NOT put a one-off task inside a permanent rule.
+
+======================================================================
+11. KEEP RULES SMALL AND MODULAR
+======================================================================
+
+Avoid one giant universal instruction file containing everything.
+
+Prefer separate concerns:
+
+    architecture.md
+    testing.md
+    security.md
+    frontend.md
+    backend.md
+    database.md
+
+Only create rules that are actually stable.
+
+Bad rule:
+
+    "When I ask anything, first do X, Y, Z, A, B, C..."
+
+Good rule:
+
+    "All database writes must go through the repository/service layer."
+
+Antigravity's documentation notes that rules can be scoped and are
+cumulative. This makes modular constraints more useful than a giant
+catch-all instruction. citeturn0search5
+
+======================================================================
+12. USE SKILLS FOR REPEATABLE PROCEDURES
+======================================================================
+
+Rules and Skills solve different problems.
+
+Use a Rule for:
+
+    "Never access the database directly from controllers."
+
+Use a Skill for:
+
+    "How to perform a production database migration."
+
+A Skill is appropriate when the agent needs a reusable procedure, checklist,
+decision tree, scripts, or resources.
+
+Official documentation describes Skills as reusable packages containing
+instructions, best practices, and optional scripts/resources. It recommends
+keeping Skills focused and using decision trees for complex workflows.
+citeturn0search2
+
+Good Skills:
+
+    code-review
+    migration
+    release
+    performance-audit
+    security-audit
+    research
+    test-generation
+
+Bad Skill:
+
+    "Everything about the entire project."
+
+======================================================================
+13. USE DECISION TREES FOR COMPLEX SKILLS
+======================================================================
+
+Instead of writing:
+
+    "Choose the appropriate testing strategy."
+
+Write:
+
+    If the change affects a pure function:
+        run unit tests.
+
+    If it affects persistence:
+        run repository/integration tests.
+
+    If it changes an API contract:
+        run API integration tests.
+
+    If it changes UI behavior:
+        run frontend tests and browser verification.
+
+    If it changes multiple services:
+        run the complete relevant test suite.
+
+This reduces arbitrary agent choices.
+
+======================================================================
+14. VERIFICATION LOOPS ARE NON-NEGOTIABLE
+======================================================================
+
+The official Antigravity best-practices documentation explicitly recommends
+local verification loops: tests, builds, formatters, and other local checks
+should be available and the agent should run them after changes.
+citeturn0search6
+
+Weak:
+
+    "Implement feature X."
+
+Strong:
+
+    "Implement feature X.
+     Then run:
+     1. unit tests
+     2. integration tests
+     3. formatter
+     4. build
+
+     If a check fails, diagnose the failure and iterate.
+     Do not stop merely because the code compiles."
+
+Best:
+
+    "Implement feature X.
+
+     Verification:
+     - run the focused test suite first;
+     - run the broader suite second;
+     - run formatter/linter;
+     - run the production build;
+     - inspect the diff for unintended changes.
+
+     Continue until the relevant checks pass or you can clearly identify
+     an external blocker."
+
+======================================================================
+15. ASK FOR ROOT-CAUSE ANALYSIS, NOT SYMPTOM PATCHES
+======================================================================
+
+For bugs:
+
+    Reproduce
+      ↓
+    Observe
+      ↓
+    Trace
+      ↓
+    Identify root cause
+      ↓
+    Fix root cause
+      ↓
+    Regression test
+      ↓
+    Verify
+
+Prompt:
+
+    "Do not patch the visible symptom before determining the root cause.
+     Reproduce the issue and trace the failure path first."
+
+This is particularly important when the agent can make many edits quickly.
+
+======================================================================
+16. REQUIRE REGRESSION TESTS FOR BUG FIXES
+======================================================================
+
+A bug fix should normally create a permanent guard against recurrence.
+
+Prompt:
+
+    "After identifying the root cause, add a regression test that would
+     fail under the old behavior and pass under the corrected behavior."
+
+This is much stronger than:
+
+    "Fix the bug."
+
+======================================================================
+17. ASK FOR THE SMALLEST CORRECT CHANGE
+======================================================================
+
+Use:
+
+    "Prefer the smallest change that correctly solves the problem while
+     preserving existing architecture and behavior."
+
+This does NOT mean:
+
+    "Never touch more than one file."
+
+It means:
+
+    "Don't refactor half the repository to solve a localized problem."
+
+If a larger architectural change is genuinely necessary, the agent should
+explain why.
+
+======================================================================
+18. REQUIRE DIFF HYGIENE
+======================================================================
+
+At the end of a coding task:
+
+    "Review the final diff.
+     Remove unrelated changes.
+     Do not leave temporary debugging code.
+     Do not modify generated/build files unless required.
+     Summarize every modified file and why it changed."
+
+This catches agent drift.
+
+======================================================================
+19. USE CHECKPOINTS FOR LARGE TASKS
+======================================================================
+
+For large tasks, don't ask for:
+
+    "Build the entire application."
+
+Instead:
+
+    Checkpoint 1 — inspect architecture
+    Checkpoint 2 — produce plan
+    Checkpoint 3 — implement backend
+    Checkpoint 4 — verify backend
+    Checkpoint 5 — implement frontend
+    Checkpoint 6 — verify frontend
+    Checkpoint 7 — integration test
+    Checkpoint 8 — final audit
+
+At each checkpoint:
+
+    "Do not proceed to the next phase until the current phase is verified."
+
+This reduces cascading errors.
+
+======================================================================
+20. USE ARTIFACTS AS REVIEW BOUNDARIES
+======================================================================
+
+Antigravity Artifacts are structured deliverables such as implementation
+plans, code diffs, diagrams, images, and browser recordings. They are useful
+as review checkpoints rather than forcing the user to inspect every tool
+operation. citeturn0search13
+
+Ask for artifacts when they add value:
+
+    "Create an implementation plan artifact."
+
+    "Create an architecture diagram."
+
+    "Create a migration plan."
+
+    "Create a test plan."
+
+Do not request artifacts merely for decoration.
+
+======================================================================
+21. RESEARCH PROMPTS SHOULD HAVE A DIFFERENT SHAPE
+======================================================================
+
+For research, use:
+
+    QUESTION
+    → SEARCH STRATEGY
+    → SOURCE HIERARCHY
+    → SOURCE VERIFICATION
+    → EVIDENCE EXTRACTION
+    → SYNTHESIS
+    → CITATION AUDIT
+
+Do NOT ask:
+
+    "Research X and tell me everything."
+
+Instead:
+
+    "Research X systematically.
+
+     First identify the subquestions.
+
+     Prefer:
+     1. official documentation/specifications;
+     2. original research papers;
+     3. standards/government sources;
+     4. high-quality secondary literature.
+
+     For every important claim, record the source that supports it.
+
+     Distinguish:
+     - verified fact
+     - research finding
+     - source claim
+     - inference
+     - recommendation.
+
+     Do not invent citations.
+
+     Before finishing, perform a citation audit."
+
+======================================================================
+22. RESEARCH: SEARCH BROADLY, VERIFY NARROWLY
+======================================================================
+
+Use broad searches for discovery.
+
+Then narrow down to:
+
+    original paper
+    official documentation
+    official specification
+    official repository
+    original dataset
+
+Do not cite the article that summarized a paper if the original paper is
+available.
+
+Do not cite a search-result snippet.
+
+Do not treat a blog post as authoritative documentation when the vendor's
+documentation exists.
+
+======================================================================
+23. RESEARCH: REQUIRE SOURCE METADATA
+======================================================================
+
+For important research papers capture:
+
+    title
+    authors
+    year
+    venue
+    DOI
+    URL
+    methodology
+    dataset
+    key findings
+    limitations
+    relevance
+
+For technical documentation capture:
+
+    organization
+    product
+    version
+    page
+    publication/update date
+    URL
+    relevant section
+
+This makes the research reproducible.
+
+======================================================================
+24. RESEARCH: NEVER ALLOW FABRICATED CITATIONS
+======================================================================
+
+Include an explicit instruction:
+
+    "Never invent papers, authors, DOI numbers, URLs, benchmark values,
+     quotations, standards requirements, or API behavior.
+
+     If evidence cannot be verified, state that it could not be verified."
+
+This is one of the highest-value lines in research prompts.
+
+======================================================================
+25. RESEARCH: FORCE VERSION AWARENESS
+======================================================================
+
+For software research:
+
+    "Verify the exact version."
+
+Do not allow:
+
+    documentation for v5
+    advice for v4
+    code for v3
+
+to be silently mixed.
+
+Prompt:
+
+    "For every version-sensitive claim, identify the version and verify
+     that it applies to the version used by this project."
+
+======================================================================
+26. REQUIRE EVIDENCE-TO-RECOMMENDATION SEPARATION
+======================================================================
+
+Bad:
+
+    "Redis is better."
+
+Better:
+
+    "The documentation/benchmark shows X under conditions Y.
+     Given our constraints Z, this suggests Redis is suitable for this
+     particular use case."
+
+The first is an unsupported verdict.
+
+The second separates:
+
+    evidence
+    ↓
+    context
+    ↓
+    engineering judgment
+
+======================================================================
+27. DON'T ASK THE AGENT TO "USE BEST PRACTICES" WITHOUT DEFINING THEM
+======================================================================
+
+"Use best practices" is vague.
+
+Instead:
+
+    "Follow the repository's existing architecture."
+
+    "Follow the framework's official documentation."
+
+    "Prefer the least invasive solution."
+
+    "Add tests for changed behavior."
+
+    "Run the existing verification commands."
+
+    "Do not introduce a dependency without justification."
+
+This converts vague intent into observable behavior.
+
+======================================================================
+28. DON'T FORCE THE AGENT TO USE A PRESELECTED SOLUTION
+======================================================================
+
+If you know the desired outcome but not the implementation:
+
+    "Determine the appropriate implementation after inspecting the existing
+     architecture. Compare viable approaches briefly and select the one
+     that best fits the existing system."
+
+This is better than:
+
+    "Use Redis."
+
+unless Redis is genuinely a fixed requirement.
+
+======================================================================
+29. IF THE SOLUTION IS FIXED, SAY SO
+======================================================================
+
+Conversely, if something is non-negotiable:
+
+    "Use PostgreSQL. Do not propose replacing it."
+
+    "Use the existing authentication mechanism."
+
+    "Do not change the frontend framework."
+
+Clear constraints prevent wasted exploration.
+
+======================================================================
+30. ASK FOR EXISTING CONVENTIONS BEFORE CREATING NEW ONES
+======================================================================
+
+Useful prompt:
+
+    "Before introducing a new pattern, inspect how the repository solves
+     the same problem elsewhere. Reuse the established pattern unless
+     there is a concrete reason not to."
+
+This prevents:
+
+    ServiceA → repository pattern
+    ServiceB → direct database access
+    ServiceC → random abstraction
+    ServiceD → completely different architecture
+
+======================================================================
+31. PREVENT DUPLICATE IMPLEMENTATIONS
+======================================================================
+
+Add:
+
+    "Before creating a new utility/service/component, search the repository
+     for an existing implementation with equivalent responsibility."
+
+This single instruction prevents a surprising amount of agent-generated
+duplication.
+
+======================================================================
+32. REQUIRE DEPENDENCY JUSTIFICATION
+======================================================================
+
+Use:
+
+    "Do not add a dependency unless the existing project cannot reasonably
+     provide the required behavior. If adding one, explain why."
+
+For higher-risk projects:
+
+    "Before adding a dependency, inspect whether an existing dependency
+     already provides the required functionality."
+
+======================================================================
+33. FOR DATABASE WORK, REQUIRE MIGRATION SAFETY
+======================================================================
+
+Prompt:
+
+    "Before modifying the schema:
+     - inspect the current schema;
+     - identify dependent code;
+     - determine migration impact;
+     - preserve existing data unless explicitly instructed otherwise;
+     - provide rollback considerations;
+     - update tests."
+
+Never casually tell an agent:
+
+    "Delete the table and recreate it."
+
+unless data destruction is explicitly intended.
+
+======================================================================
+34. FOR API WORK, REQUIRE CONTRACT AWARENESS
+======================================================================
+
+Before modifying an API:
+
+    inspect:
+    - controller
+    - DTOs
+    - validation
+    - service
+    - serialization
+    - clients
+    - tests
+    - documentation
+
+Then:
+
+    "Preserve backward compatibility unless breaking change is explicitly
+     authorized."
+
+======================================================================
+35. FOR UI WORK, PROVIDE VISUAL EVIDENCE
+======================================================================
+
+When debugging UI:
+
+    attach screenshot/video
+
+and say:
+
+    "Use the attached visual evidence as the source of truth for the
+     observed problem."
+
+Antigravity's official best-practices documentation specifically supports
+attaching screenshots/video to help diagnose visual issues. citeturn0search6
+
+Useful UI prompt:
+
+    "First reproduce the visual issue.
+     Compare the rendered result with the screenshot.
+     Identify the CSS/layout cause.
+     Fix only the relevant styling/layout.
+     Verify at the affected viewport sizes."
+
+======================================================================
+36. FOR FRONTEND WORK, SPECIFY VIEWPORTS
+======================================================================
+
+Don't say:
+
+    "Make it responsive."
+
+Say:
+
+    "Verify at:
+     - 375px
+     - 768px
+     - 1024px
+     - 1440px
+
+     Preserve the existing desktop behavior while fixing mobile."
+
+======================================================================
+37. FOR PERFORMANCE WORK, MEASURE BEFORE OPTIMIZING
+======================================================================
+
+Prompt:
+
+    "First identify and measure the bottleneck.
+     Do not optimize based only on intuition.
+     Establish a baseline, make the change, then compare the result."
+
+Use:
+
+    baseline
+    → change
+    → benchmark
+    → compare
+
+not:
+
+    guess
+    → rewrite
+    → hope
+
+======================================================================
+38. FOR SECURITY WORK, ASSUME HIGH RISK
+======================================================================
+
+Security prompts should explicitly require:
+
+    threat model
+    attack surface
+    existing controls
+    implementation
+    negative tests
+    regression tests
+    verification
+
+Example:
+
+    "Before modifying authentication, inspect the existing trust boundaries
+     and token lifecycle. Identify security-sensitive assumptions. Implement
+     the smallest secure change and add negative tests."
+
+======================================================================
+39. USE "READ-ONLY FIRST" FOR HIGH-RISK TASKS
+======================================================================
+
+Excellent prompt pattern:
+
+    "For the first phase, read and analyze only.
+     Do not modify files, execute destructive commands, or change state.
+
+     Return:
+     - findings
+     - affected files
+     - risks
+     - implementation options
+     - recommended plan.
+
+     Wait for execution approval."
+
+This is especially useful for:
+
+    database migrations
+    security
+    large refactors
+    unfamiliar repositories
+    production incidents
+
+======================================================================
+40. NEVER LET "AUTONOMOUS" MEAN "UNBOUNDED"
+======================================================================
+
+Good autonomous instruction:
+
+    "You may inspect all files required to understand the feature.
+     You may modify files required by the approved plan.
+     Do not modify unrelated files.
+     Run verification before completion."
+
+Bad:
+
+    "Do whatever is necessary."
+
+Autonomy needs boundaries.
+
+======================================================================
+41. PERMISSIONS ARE PART OF PROMPT ENGINEERING
+======================================================================
+
+Prompt quality is not enough if the agent has unsafe execution permissions.
+
+Antigravity provides permission settings controlling terminal commands,
+workspace access, MCP tools, and other actions. On Windows, the available
+terminal modes include Request Review, Proceed in Sandbox, and Always
+Proceed; non-workspace file access and sandbox boundaries can also be
+configured. citeturn0search11
+
+For risky work, prefer an execution mode that preserves review/sandbox
+boundaries.
+
+Do not solve a prompt problem by giving the agent unlimited filesystem or
+terminal authority.
+
+======================================================================
+42. SESSION MANAGEMENT
+======================================================================
+
+Long tasks can drift.
+
+Use explicit checkpoints:
+
+    "Checkpoint: summarize current state before proceeding."
+
+    "Before making further changes, reread the implementation plan and
+     compare it against the current repository."
+
+    "If the implementation has diverged from the plan, stop and reconcile
+     the difference."
+
+When a task becomes confused:
+
+    STOP
+    → summarize current state
+    → identify divergence
+    → establish corrected plan
+    → continue
+
+Do not blindly continue a broken trajectory.
+
+======================================================================
+43. CONTEXT REFRESH PROMPT
+======================================================================
+
+Useful after a long session:
+
+    "Pause implementation.
+
+     Re-read the relevant source files and current project instructions.
+
+     Summarize:
+     1. original requirement
+     2. completed work
+     3. current implementation
+     4. remaining work
+     5. known issues
+     6. deviations from the original plan
+
+     Do not modify files yet."
+
+This prevents the agent from relying too heavily on stale conversation
+context.
+
+======================================================================
+44. CODE REVIEW PROMPT
+======================================================================
+
+Use:
+
+    "Review the current implementation as a senior engineer.
+
+     Do not rewrite code immediately.
+
+     Inspect:
+     - correctness
+     - architecture
+     - error handling
+     - security
+     - performance
+     - maintainability
+     - tests
+     - edge cases
+     - unintended behavior
+
+     For each issue provide:
+     - severity
+     - location
+     - evidence
+     - why it matters
+     - proposed fix
+
+     Only after the review, implement the approved fixes."
+
+======================================================================
+45. FINAL AUDIT PROMPT
+======================================================================
+
+Before calling a major task complete:
+
+    "Perform a final audit.
+
+     Check:
+     - requirements
+     - changed files
+     - tests
+     - build
+     - formatting/lint
+     - API compatibility
+     - security implications
+     - error paths
+     - edge cases
+     - documentation
+     - accidental changes
+
+     Compare the final implementation against the original requirements.
+
+     Report anything incomplete.
+
+     Do not claim completion unless the verification supports it."
+
+======================================================================
+46. THE "DON'T LIE ABOUT COMPLETION" RULE
+======================================================================
+
+Include this in important tasks:
+
+    "Do not claim that a requirement is complete merely because code was
+     written. Verify the behavior. If verification was not possible,
+     explicitly state that."
+
+This is one of the most important reliability instructions.
+
+======================================================================
+47. AVOID PROMPT BLOAT
+======================================================================
+
+Long prompts are not automatically better.
+
+A good prompt contains:
+
+    relevant context
+    precise goal
+    constraints
+    verification
+    deliverable
+
+It does NOT contain:
+
+    repeated instructions
+    motivational text
+    irrelevant background
+    generic "be smart" language
+    dozens of rules that already exist in Rules/Skills
+
+Move persistent information into Rules or Skills.
+
+Use the task prompt for the current objective.
+
+======================================================================
+48. USE A CONTEXT BUDGET
+======================================================================
+
+For every piece of information ask:
+
+    "Does the agent need this to make the current decision?"
+
+If no:
+
+    don't put it in the prompt.
+
+For large repositories:
+
+    target relevant files
+    let the agent expand scope when required
+    avoid dumping entire repositories into the prompt
+
+The goal is high-information context, not maximum context.
+
+======================================================================
+49. DON'T REPEAT PROJECT KNOWLEDGE IN EVERY TASK
+======================================================================
+
+Persistent:
+
+    Rules / Skills / project docs
+
+Task-specific:
+
+    current objective
+    affected area
+    acceptance criteria
+    constraints
+
+This creates a clean separation:
+
+    PROJECT MEMORY
+          +
+    TASK INSTRUCTIONS
+          =
+    EXECUTION CONTEXT
+
+======================================================================
+50. USE A "RESEARCH → DECISION → IMPLEMENTATION" LOOP
+======================================================================
+
+For unfamiliar technologies:
+
+    Phase 1:
+    Research official docs and relevant primary sources.
+
+    Phase 2:
+    Summarize applicable findings.
+
+    Phase 3:
+    Decide architecture.
+
+    Phase 4:
+    Implement.
+
+    Phase 5:
+    Verify.
+
+Do not ask the agent to simultaneously research five technologies, choose an
+architecture, rewrite the application, and test everything in one vague
+prompt.
+
+======================================================================
+51. WHEN ASKING FOR RESEARCH, SPECIFY THE STOP CONDITION
+======================================================================
+
+Example:
+
+    "Search until the major primary sources have been identified, important
+     competing approaches have been checked, and additional searching no
+     longer materially changes the conclusion."
+
+This is better than:
+
+    "Search extensively."
+
+======================================================================
+52. WHEN ASKING FOR COMPARISONS, DEFINE THE DIMENSIONS
+======================================================================
+
+Bad:
+
+    "Which database is best?"
+
+Good:
+
+    "Compare the candidates on:
+     - read performance
+     - write performance
+     - indexing
+     - transactions
+     - operational complexity
+     - ecosystem
+     - cost
+     - scalability
+     - backup/recovery
+     - project compatibility.
+
+     Cite evidence for each material claim."
+
+Avoid asking the agent for arbitrary overall rankings unless the decision
+criteria and evidence genuinely justify such a judgment.
+
+======================================================================
+53. USE "IF / THEN" INSTRUCTIONS FOR EDGE CASES
+======================================================================
+
+Example:
+
+    If the existing implementation already supports this behavior,
+    do not duplicate it.
+
+    If tests fail because of an unrelated pre-existing failure,
+    distinguish it from failures introduced by this change.
+
+    If the requirement conflicts with the existing architecture,
+    stop and explain the conflict before implementing a workaround.
+
+    If the official documentation contradicts the current assumption,
+    follow the official documentation and flag the discrepancy.
+
+This gives the agent a decision policy rather than a single happy path.
+
+======================================================================
+54. PRE-EXISTING FAILURES
+======================================================================
+
+Use:
+
+    "Before changing code, establish the current verification baseline
+     where practical.
+
+     If a test already fails before your changes, record it separately.
+     Do not attribute pre-existing failures to your implementation."
+
+This is extremely useful in old repositories.
+
+======================================================================
+55. DON'T LET THE AGENT "FIX" UNRELATED TEST FAILURES
+======================================================================
+
+Add:
+
+    "Do not fix unrelated pre-existing failures unless explicitly requested.
+     Record them separately."
+
+Otherwise a simple feature can turn into a repository-wide cleanup.
+
+======================================================================
+56. MIGRATION PROMPT PATTERN
+======================================================================
+
+For migrations:
+
+    1. Inspect current state.
+    2. Identify dependencies.
+    3. Identify data-loss risks.
+    4. Design migration.
+    5. Define rollback/recovery.
+    6. Implement.
+    7. Test on representative data.
+    8. Verify application compatibility.
+    9. Review final diff.
+
+Never skip step 1.
+
+======================================================================
+57. REFACTOR PROMPT PATTERN
+======================================================================
+
+    "Refactor [component] to [goal].
+
+     Preserve:
+     - external behavior
+     - public interfaces
+     - persisted data
+     - existing tests
+
+     First identify all consumers.
+
+     Implement in small steps.
+
+     Run tests after each meaningful stage.
+
+     Do not mix unrelated cleanup into this refactor."
+
+======================================================================
+58. FEATURE PROMPT PATTERN
+======================================================================
+
+    "Implement [feature].
+
+     Requirements:
+     - ...
+
+     Constraints:
+     - ...
+
+     First inspect:
+     - ...
+
+     Existing patterns to follow:
+     - ...
+
+     Acceptance criteria:
+     - ...
+
+     Verification:
+     - ...
+
+     Deliver:
+     - implementation
+     - tests
+     - concise change summary."
+
+======================================================================
+59. BUG PROMPT PATTERN
+======================================================================
+
+    "Investigate [bug].
+
+     Do not modify code initially.
+
+     Reproduce the issue and trace the failure.
+
+     Determine:
+     - root cause
+     - affected components
+     - why existing safeguards did not catch it
+
+     Then:
+     1. propose the smallest correct fix;
+     2. add a regression test;
+     3. implement;
+     4. run verification;
+     5. review the diff."
+
+======================================================================
+60. RESEARCH PROMPT PATTERN
+======================================================================
+
+    "Research [topic].
+
+     First decompose the topic into research questions.
+
+     Use:
+     1. official documentation/specifications;
+     2. original research papers;
+     3. standards/government sources;
+     4. reputable secondary literature.
+
+     For each important claim:
+     - cite the source;
+     - identify the version/date where relevant;
+     - distinguish fact, finding, inference, and recommendation.
+
+     Do not invent citations.
+
+     Resolve important disagreements.
+
+     Produce:
+     - executive summary
+     - methodology
+     - findings
+     - evidence matrix
+     - limitations
+     - recommendations
+     - source register
+
+     Finish with a citation audit."
+
+======================================================================
+61. CODE + RESEARCH HYBRID PROMPT
+======================================================================
+
+For implementing unfamiliar technology:
+
+    Phase 1 — Research
+    Inspect official documentation and relevant primary sources.
+
+    Phase 2 — Repository fit
+    Inspect the existing codebase and determine how the technology fits.
+
+    Phase 3 — Plan
+    Produce an implementation plan.
+
+    Phase 4 — Implementation
+    Apply the plan.
+
+    Phase 5 — Verification
+    Run tests/build/lint and verify the actual behavior.
+
+This is usually much safer than asking the agent to "learn X and implement
+it" in one step.
+
+======================================================================
+62. BROWSER / EXTERNAL RESEARCH
+======================================================================
+
+When the agent uses browser/web capabilities:
+
+    "Prefer authoritative sources."
+
+    "Open the actual page rather than relying on search snippets."
+
+    "Record source URLs."
+
+    "Check publication/update dates."
+
+    "Check version numbers."
+
+    "Do not treat marketing claims as independent evidence."
+
+    "If a source is inaccessible, say so rather than inventing its content."
+
+Antigravity's Agent can use browser capabilities and external tools as part
+of its broader agent workflow. citeturn0search4turn0search10
+
+======================================================================
+63. MULTI-AGENT / PARALLEL WORK
+======================================================================
+
+When parallel agents are available, split by independent concerns.
+
+Good:
+
+    Agent A → backend analysis
+    Agent B → frontend analysis
+    Agent C → tests
+    Agent D → documentation/research
+
+Bad:
+
+    Agent A and Agent B both rewrite the same service simultaneously.
+
+Before parallel execution define:
+
+    ownership boundary
+    output
+    files
+    dependencies
+    integration point
+
+Then have a final agent or main session reconcile the outputs.
+
+======================================================================
+64. DON'T PARALLELIZE DEPENDENT TASKS
+======================================================================
+
+If:
+
+    Task B depends on Task A's design,
+
+do not run both blindly in parallel.
+
+Use:
+
+    A → decision
+      ↓
+    B → implementation
+
+Parallelize independent investigation, not dependent decisions.
+
+======================================================================
+65. AGENT HANDOFF PROMPT
+======================================================================
+
+When moving work to another session/agent:
+
+    "Read the current project instructions and relevant implementation
+     artifacts first.
+
+     Current state:
+     [state]
+
+     Completed:
+     [items]
+
+     Remaining:
+     [items]
+
+     Known issues:
+     [items]
+
+     Do not assume anything not supported by the repository or these
+     artifacts."
+
+This prevents context loss.
+
+======================================================================
+66. USE A SINGLE SOURCE OF TRUTH
+======================================================================
+
+For large projects, maintain authoritative project documents such as:
+
+    ARCHITECTURE.md
+    DECISIONS.md
+    API_CONTRACTS.md
+    DATABASE.md
+    TESTING.md
+    CURRENT_STATE.md
+
+Do not allow five documents to independently describe the same architecture.
+
+If two sources disagree:
+
+    identify the conflict
+    inspect actual code
+    reconcile
+    update the authoritative document
+
+======================================================================
+67. CODE IS THE FINAL SOURCE OF TRUTH FOR IMPLEMENTATION STATE
+======================================================================
+
+Documentation can become stale.
+
+For questions such as:
+
+    "Does this endpoint exist?"
+
+the agent should inspect the repository.
+
+For:
+
+    "What should the architecture be?"
+
+the authoritative design document may be used.
+
+Prompt:
+
+    "Do not assume documentation reflects current implementation. Verify
+     important implementation-state claims against the actual repository."
+
+======================================================================
+68. ASK THE AGENT TO REPORT ASSUMPTIONS
+======================================================================
+
+Useful:
+
+    "Before implementation, list any assumptions that materially affect
+     the design."
+
+Then:
+
+    "Do not silently resolve ambiguous requirements."
+
+This is particularly useful for:
+
+    data models
+    security
+    API semantics
+    migrations
+    financial logic
+    business rules
+
+======================================================================
+69. ASK FOR QUESTIONS ONLY WHEN THEY MATTER
+======================================================================
+
+Don't encourage endless questioning.
+
+Use:
+
+    "Ask only questions whose answers would materially change the
+     implementation. Otherwise make a reasonable assumption and record it."
+
+This preserves velocity.
+
+======================================================================
+70. THE IDEAL PROMPT IS NOT THE LONGEST PROMPT
+======================================================================
+
+A high-quality prompt has high signal-to-noise ratio.
+
+The best instruction often looks like:
+
+    Goal:
+    ...
+
+    Context:
+    ...
+
+    Constraints:
+    ...
+
+    Acceptance criteria:
+    ...
+
+    Verification:
+    ...
+
+    Scope:
+    ...
+
+That is often better than several pages of prose.
+
+======================================================================
+71. THE "PROMPT STACK" MODEL
+======================================================================
+
+Think of Antigravity instructions as layers:
+
+    Layer 1 — Global Rules
+              Stable personal/workstation behavior
+
+    Layer 2 — Workspace Rules
+              Project-wide architecture/conventions
+
+    Layer 3 — Directory Rules
+              Local module constraints
+
+    Layer 4 — Skills
+              Reusable procedures
+
+    Layer 5 — Project documentation
+              Architecture, decisions, contracts, state
+
+    Layer 6 — Task prompt
+              Current objective and acceptance criteria
+
+    Layer 7 — Runtime evidence
+              Tests, errors, screenshots, logs, browser observations
+
+Do not put everything into Layer 6.
+
+The task prompt should tell the agent what to do NOW.
+
+======================================================================
+72. RULE VS SKILL VS PROMPT
+======================================================================
+
+Use this decision rule:
+
+    Is it a permanent constraint?
+        → Rule
+
+    Is it a reusable multi-step procedure?
+        → Skill
+
+    Is it knowledge about the current project?
+        → Project documentation
+
+    Is it what I want done right now?
+        → Prompt
+
+    Is it evidence produced during execution?
+        → Logs/tests/screenshots/artifacts
+
+This is one of the most important organizational techniques.
+
+======================================================================
+73. WORKFLOWS AND SKILLS
+======================================================================
+
+Antigravity documentation currently describes Workflows as reusable
+multi-step procedures, but also states that Workflows are being deprecated
+in favor of Agent Skills, with migration planned by November 1, 2026.
+For new reusable procedures, prefer Skills rather than building a new
+Workflow system. citeturn0search0turn0search2
+
+======================================================================
+74. ANTI-PATTERNS
+======================================================================
+
+Avoid:
+
+    "Make it better."
+
+    "Fix everything."
+
+    "Use best practices."
+
+    "Build the entire application."
+
+    "Research everything about X."
+
+    "Do whatever is necessary."
+
+    "Make it production ready."
+
+    "Optimize this."
+
+    "Clean up the code."
+
+These phrases have insufficient boundaries.
+
+Replace them with measurable objectives.
+
+======================================================================
+75. THE MASTER EXECUTION TEMPLATE
+======================================================================
+
+Copy this for serious coding tasks:
+
+    ROLE
+    You are working as a senior engineer inside the existing repository.
+
+    CONTEXT
+    [Relevant context only.]
+
+    OBJECTIVE
+    [One precise objective.]
+
+    EXISTING STATE
+    [What currently exists / what is known.]
+
+    SCOPE
+    MUST CHANGE:
+    - ...
+
+    MAY CHANGE:
+    - ...
+
+    MUST NOT CHANGE:
+    - ...
+
+    REQUIREMENTS
+    1. ...
+    2. ...
+    3. ...
+
+    ENGINEERING CONSTRAINTS
+    - Follow existing architecture.
+    - Reuse existing patterns before creating new ones.
+    - Do not introduce dependencies without justification.
+    - Do not modify unrelated code.
+
+    PROCESS
+    1. Explore the relevant implementation.
+    2. Identify dependencies and edge cases.
+    3. Produce/review a plan if the task is non-trivial.
+    4. Implement.
+    5. Test.
+    6. Review the final diff.
+    7. Verify the acceptance criteria.
+
+    ACCEPTANCE CRITERIA
+    - ...
+    - ...
+    - ...
+
+    VERIFICATION
+    Run:
+    - [command]
+    - [command]
+    - [command]
+
+    If verification fails:
+    diagnose → fix → rerun.
+
+    COMPLETION RULE
+    Do not claim completion until the acceptance criteria have been checked.
+    Report anything that remains unresolved.
+
+======================================================================
+76. THE MASTER RESEARCH TEMPLATE
+======================================================================
+
+    ROLE
+    Act as a rigorous research engineer.
+
+    TOPIC
+    [Topic]
+
+    RESEARCH QUESTIONS
+    1. ...
+    2. ...
+    3. ...
+
+    SOURCE PRIORITY
+    1. Official/primary sources
+    2. Original research papers
+    3. Standards/government sources
+    4. High-quality secondary sources
+
+    SEARCH
+    Decompose the topic into query families before searching.
+
+    VERIFICATION
+    Open and inspect the actual source.
+    Do not rely on snippets.
+
+    EVIDENCE
+    For each important claim record:
+    - claim
+    - source
+    - evidence
+    - source date/version
+    - limitations
+
+    DISTINCTION
+    Label:
+    - verified fact
+    - research finding
+    - source claim
+    - inference
+    - recommendation
+
+    CONFLICTS
+    Investigate disagreements rather than silently selecting one source.
+
+    OUTPUT
+    - executive summary
+    - methodology
+    - findings
+    - evidence matrix
+    - technical implications
+    - limitations
+    - source register
+
+    AUDIT
+    Verify every important claim has supporting evidence.
+    Never fabricate citations.
+
+======================================================================
+77. THE MASTER DEBUGGING TEMPLATE
+======================================================================
+
+    Investigate [problem].
+
+    Phase 1 — Reproduce
+    Do not modify code yet.
+    Reproduce the failure and capture the exact error/behavior.
+
+    Phase 2 — Trace
+    Follow the execution path and identify the root cause.
+
+    Phase 3 — Explain
+    Report:
+    - root cause
+    - affected files
+    - why it happens
+    - why existing tests did/didn't catch it
+
+    Phase 4 — Fix
+    Implement the smallest correct fix.
+
+    Phase 5 — Regression protection
+    Add a test that fails before the fix and passes after it.
+
+    Phase 6 — Verify
+    Run focused tests, broader tests, build/lint as appropriate.
+
+    Phase 7 — Audit
+    Review the final diff and remove unrelated changes.
+
+======================================================================
+78. THE MASTER REFACTOR TEMPLATE
+======================================================================
+
+    Refactor [target] to achieve [goal].
+
+    Preserve:
+    - public behavior
+    - API compatibility
+    - data compatibility
+    - existing functionality
+
+    First:
+    - inspect all consumers
+    - inspect tests
+    - inspect related architecture
+    - identify coupling
+
+    Plan:
+    - list affected files
+    - identify migration steps
+    - identify risk points
+
+    Execute:
+    - make changes incrementally
+    - test after meaningful stages
+
+    Verify:
+    - tests
+    - build
+    - static analysis
+    - final diff
+
+    Do not combine unrelated cleanup with this refactor.
+
+======================================================================
+79. THE MASTER REVIEW TEMPLATE
+======================================================================
+
+    Review [target] without immediately rewriting it.
+
+    Analyze:
+    - correctness
+    - architecture
+    - maintainability
+    - security
+    - performance
+    - error handling
+    - edge cases
+    - tests
+    - API compatibility
+    - unnecessary complexity
+
+    For each finding:
+    - severity
+    - exact location
+    - evidence
+    - impact
+    - suggested remediation
+
+    Prioritize findings by actual engineering impact.
+
+    Do not invent issues merely to produce a longer report.
+
+======================================================================
+80. FINAL 10-SECOND PROMPT CHECK
+======================================================================
+
+Before sending a serious prompt, ask:
+
+    1. Did I clearly state the objective?
+    2. Does the agent know the relevant context?
+    3. Did I define what must not change?
+    4. Did I give measurable acceptance criteria?
+    5. Did I tell it how to verify the result?
+    6. Does it need /plan?
+    7. Should this instruction be a Rule instead?
+    8. Should this procedure be a Skill instead?
+    9. Am I asking it to guess anything important?
+    10. Is the prompt focused on the current task?
+
+If the answer to these is good, the prompt is probably good.
+
+======================================================================
+QUICK REFERENCE
+======================================================================
+
+For simple task:
+    Goal → constraints → verify
+
+For bug:
+    Reproduce → trace → root cause → fix → regression test → verify
+
+For feature:
+    Explore → plan → implement → test → audit
+
+For refactor:
+    Map consumers → plan → incremental change → test → diff audit
+
+For research:
+    Questions → search → primary sources → evidence → synthesis → citation audit
+
+For unfamiliar technology:
+    Official docs → repository fit → plan → implementation → verification
+
+For risky change:
+    Read-only investigation → plan → approval → implementation → verification
+
+For persistent behavior:
+    Rule
+
+For reusable procedure:
+    Skill
+
+For current task:
+    Prompt
+
+For proof:
+    Tests / build / logs / screenshots / artifacts
+
+======================================================================
+SOURCE BASIS
+======================================================================
+
+This guide incorporates current official Antigravity documentation on:
+
+- Agent behavior and core components
+- /plan and planning mode
+- Rules
+- Agent Skills
+- Workflows and their migration toward Skills
+- Best practices and verification loops
+- Artifacts
+- Browser/agent capabilities
+- Permission and sandbox configuration
+
+The official documentation emphasizes exploration/planning before complex
+execution, local verification loops, persistent Rules, focused Skills,
+high-fidelity file targeting, visual evidence for UI issues, and reviewable
+Artifacts. These are the core principles reflected throughout this guide.
+
+======================================================================
+END
+======================================================================

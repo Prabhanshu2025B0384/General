@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrackVerify - Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: #334155; /* Slate 700 */
+            background-color: #ffffff;
+            margin: 0 auto;
+            max-width: 850px;
+            padding: 40px;
+        }
+
+        /* Color Palette */
+        :root {
+            --primary-slate: #0f172a;
+            --racing-red: #ef4444;
+            --light-bg: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        h1, h2, h3, h4 {
+            color: var(--primary-slate);
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+
+        h1 { font-size: 2.5rem; font-weight: 800; border-bottom: 4px solid var(--racing-red); padding-bottom: 10px; }
+        h2 { font-size: 1.75rem; border-bottom: 2px solid var(--border-color); padding-bottom: 5px; color: var(--racing-red); }
+        h3 { font-size: 1.25rem; }
+
+        .cover-page {
+            text-align: center;
+            padding-top: 150px;
+            page-break-after: always;
+        }
+
+        .cover-page h1 { border: none; font-size: 3.5rem; margin-bottom: 10px; color: var(--primary-slate); }
+        .cover-page .subtitle { font-size: 1.5rem; color: var(--racing-red); font-weight: 600; margin-bottom: 40px; }
+        .cover-page .details { font-size: 1.1rem; color: #64748b; }
+
+        .note-box {
+            background-color: #fef2f2;
+            border-left: 4px solid var(--racing-red);
+            padding: 15px 20px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--primary-slate);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) { background-color: var(--light-bg); }
+
+        pre {
+            background-color: var(--primary-slate);
+            color: #f8fafc;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            border-left: 4px solid var(--racing-red);
+        }
+
+        ul, ol { margin-bottom: 1.5em; }
+        li { margin-bottom: 0.5em; }
+
+        .cite { color: #94a3b8; font-size: 0.85em; font-weight: normal; }
+
+        @media print {
+            body { padding: 0; max-width: 100%; }
+            .page-break { page-break-before: always; }
+            pre { white-space: pre-wrap; word-wrap: break-word; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Cover Page -->
+    <div class="cover-page">
+        <h1>TrackVerify <span class="cite">[cite: 5]</span></h1>
+        <div class="subtitle">Democratizing AI-Powered Track-Limit Enforcement for Grassroots Motorsport <span class="cite">[cite: 5]</span></div>
+        <div class="details">
+            <p><strong>TrackShift 2026 - Applied Innovation Challenge</strong> <span class="cite">[cite: 5]</span></p>
+            <p>Theme: Track Limits Detection (AI Motorsport Intelligence) <span class="cite">[cite: 5]</span></p>
+            <p>Hosted by: Plaksha University · Mphasis CSR Foundation · TGR Haas F1 Team · Hack Culture <span class="cite">[cite: 5]</span></p>
+        </div>
+    </div>
+
+    <!-- Note Section -->
+    <div class="note-box">
+        <strong>A note on this revision:</strong> Every market and technical claim in this document was independently re-verified against current public sources (FIA/Catapult, Al Kamel Systems, MYLAPS, Ultralytics, a 2026 peer-reviewed paper from the University of Perugia, and Supabase's own documentation) before the previous draft was rewritten - see the Appendix for what was checked and how. <span class="cite">[cite: 5]</span> That research hasn't changed since. <span class="cite">[cite: 5]</span> What has changed is the architecture: TrackVerify is no longer a Vercel/Render-hosted SaaS with local inference as a demo fallback. <span class="cite">[cite: 5]</span> It is now a local-first desktop application that a venue installs and runs entirely on its own PC, using Supabase only to synchronize structured metadata - never video. <span class="cite">[cite: 5]</span> Every section touched by that change is flagged inline rather than silently rewritten. <span class="cite">[cite: 5]</span>
+    </div>
+
+    <!-- Table of Contents -->
+    <div class="page-break">
+        <h2>Table of Contents <span class="cite">[cite: 5]</span></h2>
+        <ol>
+            <li>Executive Summary <span class="cite">[cite: 5]</span></li>
+            <li>Problem Statement <span class="cite">[cite: 5]</span></li>
+            <li>Market Research: What Already Exists <span class="cite">[cite: 5]</span></li>
+            <li>The Gap We Are Targeting <span class="cite">[cite: 5]</span></li>
+            <li>Our Solution - Product Overview <span class="cite">[cite: 5]</span></li>
+            <li>Target Users & Personas <span class="cite">[cite: 5]</span></li>
+            <li>Why TrackVerify - Value Proposition <span class="cite">[cite: 5]</span></li>
+            <li>System Architecture <span class="cite">[cite: 5]</span></li>
+            <li>Technology Stack <span class="cite">[cite: 5]</span></li>
+            <li>Core Features <span class="cite">[cite: 5]</span></li>
+            <li>Hackathon Build Plan (24-Hour Scope) <span class="cite">[cite: 5]</span></li>
+            <li>Scalability & Roadmap <span class="cite">[cite: 5]</span></li>
+            <li>Real-World Impact <span class="cite">[cite: 5]</span></li>
+            <li>Innovation Highlights <span class="cite">[cite: 5]</span></li>
+            <li>Risks & Honest Limitations <span class="cite">[cite: 5]</span></li>
+            <li>Theme Alignment Check <span class="cite">[cite: 5]</span></li>
+            <li>Evaluation Criteria Mapping <span class="cite">[cite: 5]</span></li>
+            <li>Team & Execution Plan <span class="cite">[cite: 5]</span></li>
+            <li>Conclusion <span class="cite">[cite: 5]</span></li>
+            <li>Appendix: Verification Notes <span class="cite">[cite: 5]</span></li>
+        </ol>
+    </div>
+
+    <!-- Section 1 -->
+    <div class="page-break">
+        <h2>1. Executive Summary <span class="cite">[cite: 5]</span></h2>
+        <p>TrackVerify is an AI-powered video analysis system that flags candidate track-limit violations at motorsport venues that cannot access - and are unlikely to ever be sold - specialist race-control infrastructure. <span class="cite">[cite: 5]</span></p>
+        <p>Camera-based, computer-vision-assisted track-limit enforcement is no longer confined to Formula 1. <span class="cite">[cite: 5]</span> The FIA's ECAT (Every Car All Turns) system, integrated into their RaceWatch platform (built with Catapult over 15 years), automates track-limit monitoring at every corner of a Grand Prix circuit and has cut the volume of cases requiring manual steward review by roughly 95% - a workload-reduction figure, not a detection-accuracy one, and we're careful not to conflate the two anywhere in this document. <span class="cite">[cite: 5]</span> Al Kamel Systems already sells a commercial "Track Limits" product built on dedicated CCTV cameras and timing-software integration, used across FIA WEC, the European Le Mans Series, Ferrari Challenge, and - closer to grassroots - the Spanish F4 Championship and Eurocup-3. <span class="cite">[cite: 5]</span> A 2026 academic paper out of the University of Perugia describes a deployed, YOLO-based track-limit system, already used in official races, built on almost exactly the pipeline we propose. <span class="cite">[cite: 5]</span></p>
+        <p>So the underlying capability - cameras plus computer vision plus human-reviewed evidence clips - has already been proven, more than once, outside F1. <span class="cite">[cite: 5]</span> What hasn't been solved is deployment. <span class="cite">[cite: 5]</span> Every system we found requires dedicated CCTV infrastructure, specialist integration with a timing provider, or a paid service contract. <span class="cite">[cite: 5]</span> Al Kamel's offering, specifically, is a full-service contract with a Barcelona-based integrator - not something a karting club or a regional racing series can install themselves in an afternoon. <span class="cite">[cite: 5]</span></p>
+        <p>TrackVerify's revised contribution is architectural, not just conceptual. <span class="cite">[cite: 5]</span> Instead of packaging the same steward-assistance outcome as a cloud-hosted SaaS product (our original Vercel/Render/Supabase design), TrackVerify now ships as a self-contained local application: <span class="cite">[cite: 5]</span></p>
+        <ul>
+            <li>Next.js dashboard + local FastAPI backend + local CV engine (YOLOv8n, ByteTrack, OpenCV, FFmpeg, geometry/evidence scoring) all run on the venue's own PC. <span class="cite">[cite: 5]</span></li>
+            <li>SQLite handles local state, offline operation, and a sync queue. <span class="cite">[cite: 5]</span></li>
+            <li>Supabase is retained for exactly one job: synchronizing structured metadata (venues, tracks, calibration, incidents, steward decisions) across devices. <span class="cite">[cite: 5]</span> It never receives raw video, camera streams, frames, or evidence clips - by design, not by omission. <span class="cite">[cite: 5]</span></li>
+            <li>Setup is: clone the repo, paste a Supabase project's URL and key into .env, double-click start.bat. <span class="cite">[cite: 5]</span></li>
+        </ul>
+        <p><strong>Cost honesty, updated:</strong> local-first doesn't make hardware free - a venue still needs a camera, a PC, and (ideally) some existing timing data. <span class="cite">[cite: 5]</span> What it removes entirely is the hosting cost and the free-tier ceilings we previously had to engineer around (Vercel's 4.5 MB function payload limit, Supabase Storage's 50 MB file cap, Render's 0.1 CPU/512 MB inference ceiling). <span class="cite">[cite: 5]</span> Those constraints don't disappear because we solved them - they disappear because video no longer touches any of those services at all. <span class="cite">[cite: 5]</span></p>
+    </div>
+
+    <!-- Section 2 -->
+    <h2>2. Problem Statement <span class="cite">[cite: 5]</span></h2>
+    <h3>2.1 The Brief, As Given <span class="cite">[cite: 5]</span></h3>
+    <p>The TrackShift 2026 "Track Limits Detection" theme asks participants to automate line-crossing detection from race video footage to streamline steward decisions without losing human accuracy - building an AI-powered video analysis system that uses computer vision and car timing data to flag track-limit incidents with an evidence score and a boundary-overlay replay clip for steward review. <span class="cite">[cite: 5]</span></p>
+    
+    <h3>2.2 Why This Problem Still Matters <span class="cite">[cite: 5]</span></h3>
+    <p>Track limits are one of motorsport's most persistent officiating headaches at every level, not just F1. <span class="cite">[cite: 5]</span> The FIA itself has said its stewards used to manually review upward of a thousand potential infringements across a single race weekend before ECAT existed - a slow, inconsistent, time-pressured process. <span class="cite">[cite: 5]</span> Below the top tier, the same fundamental workload problem exists, but the venues have far less budget for a solution. <span class="cite">[cite: 5]</span></p>
+    <p>At the grassroots and club level, this creates three concrete harms: <span class="cite">[cite: 5]</span></p>
+    <ul>
+        <li>Inconsistent enforcement - the same corner cut is penalized differently depending on which marshal is watching, or missed entirely if no one has a clear sightline. <span class="cite">[cite: 5]</span></li>
+        <li>Slow race control - disputes get resolved after the session, sometimes hours later, rather than in near-real time. <span class="cite">[cite: 5]</span></li>
+        <li>No appeal evidence - without recorded, boundary-overlaid footage, disputes come down to "he-said-she-said" between driver and marshal. <span class="cite">[cite: 5]</span></li>
+    </ul>
+
+    <h3>2.3 The Budget Reality (new) <span class="cite">[cite: 5]</span></h3>
+    <p>It's a common misconception that anyone who owns a racetrack has money to spend on race-control technology. <span class="cite">[cite: 5]</span> Grassroots karting clubs and regional circuit racing series operate with far less budget than an F1 or WEC team, and they simply cannot afford an FIA/Catapult-grade system. <span class="cite">[cite: 5]</span> Today, these venues spend what limited tech budget they have on basic timing transponder systems - Clubspeed, RaceFacer, or MYLAPS - none of which do track-limit boundary detection. <span class="cite">[cite: 5]</span> For track limits specifically, they remain dependent on volunteer or low-paid human marshals, not because the technology doesn't exist, but because the automated versions of it are priced and packaged for a tier of the sport they don't compete in. <span class="cite">[cite: 5]</span></p>
+    <p>This matters for our architecture decision (Section 8): a solution still has to be affordable to run, not just affordable to build, or it recreates the same exclusion it's trying to solve. <span class="cite">[cite: 5]</span></p>
+
+    <!-- Section 3 -->
+    <div class="page-break">
+        <h2>3. Market Research: What Already Exists <span class="cite">[cite: 5]</span></h2>
+        <p>We researched four tiers of motorsport technology to understand where automated track-limit enforcement already exists and where it genuinely doesn't. <span class="cite">[cite: 5]</span></p>
+        
+        <h3>3.1 Top-Tier Motorsport (FIA / Formula 1) - Solved, and getting more automated <span class="cite">[cite: 5]</span></h3>
+        <p>Starting in the 2026 season, the FIA's ECAT system - integrated into RaceWatch - analyzes each car's behavior against a reference model and cross-references it with micro-sector timing data to flag potential track-limit infringements for steward review. <span class="cite">[cite: 5]</span> This depends on centralized multi-camera coverage, FIA/Catapult-level engineering, and positioning infrastructure built specifically for top-flight racing. <span class="cite">[cite: 5]</span> It is not something a karting track or a club series can license or replicate - there is no version of this a small venue can simply buy. <span class="cite">[cite: 5]</span></p>
+
+        <h3>3.2 Sim Racing / E-Sports - Already solved trivially (not a real gap) <span class="cite">[cite: 5]</span></h3>
+        <p>In simulators, the game engine has exact ground-truth position data for every wheel, every frame. <span class="cite">[cite: 5]</span> There's no ambiguity left to resolve, so we rule this segment out. <span class="cite">[cite: 5]</span></p>
+
+        <h3>3.3 Semi-Professional & Regional Motorsport - Automated, but only as an enterprise contract <span class="cite">[cite: 5]</span></h3>
+        <p>Al Kamel Systems - a Barcelona-based motorsport technology provider - sells a commercial Track Limits product that works with dedicated CCTV cameras and is fully integrated with their own timing software. <span class="cite">[cite: 5]</span> It is the timing/circuit-services partner for FIA WEC, ELMS, Ferrari Challenge, and IMSA, and it already provides timing and track-limit monitoring for the Spanish F4 Championship and Eurocup-3. <span class="cite">[cite: 5]</span> Two things matter for our positioning: it requires dedicated CCTV hardware, and it is delivered as a paid service contract with specialist integration. <span class="cite">[cite: 5]</span> A Eurocup-3 race director has publicly described handling 300-400 potential track-limit calls per session and called delegating detection to a provider like Al Kamel the "perfect scenario" - for a championship that can afford to delegate it. <span class="cite">[cite: 5]</span> That's a full-service B2B relationship, not something a small organizer can self-install. <span class="cite">[cite: 5]</span></p>
+        <p>Separately, a 2026 peer-reviewed paper from the University of Perugia describes a system already deployed in official races: two orthogonal cameras per corner, a race-car-trained YOLO model, triangulation against a steward-drawn boundary, and an automatically generated clip sent to a human operator. <span class="cite">[cite: 5]</span> That pipeline - camera -> YOLO -> boundary -> clip -> human review - is structurally very close to what we propose, but it remains a research deployment, not a packaged product a venue can install itself. <span class="cite">[cite: 5]</span></p>
+        <p>MYLAPS' X2 Race Control product line adds live GPS tracking, speed-violation alerts, and CCTV integration for race control - but it's a speed/position monitoring tool, not a white-line track-limit detector. <span class="cite">[cite: 5]</span></p>
+
+        <h3>3.4 Grassroots / Karting / Club Racing - The gap is narrower than we first claimed, but real <span class="cite">[cite: 5]</span></h3>
+        <p>At the karting and small-club level specifically - venues running on Clubspeed-, RaceFacer-, or basic MYLAPS-transponder timing without a specialist integrator like Al Kamel on contract - we still find no evidence of purpose-built, self-deployable track-limit tooling. <span class="cite">[cite: 5]</span> That's the actual gap. <span class="cite">[cite: 5]</span></p>
+
+        <h3>3.5 Comparison Summary <span class="cite">[cite: 5]</span></h3>
+        <table>
+            <tr>
+                <th>Tier <span class="cite">[cite: 5]</span></th>
+                <th>Existing Solution <span class="cite">[cite: 5]</span></th>
+                <th>Deployment Model <span class="cite">[cite: 5]</span></th>
+                <th>Self-deployable by a small venue? <span class="cite">[cite: 5]</span></th>
+            </tr>
+            <tr>
+                <td>F1/FIA-sanctioned <span class="cite">[cite: 5]</span></td>
+                <td>ECAT / RaceWatch (FIA + Catapult) <span class="cite">[cite: 5]</span></td>
+                <td>Built specifically for the series, not sold <span class="cite">[cite: 5]</span></td>
+                <td>No <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Semi-professional (WEC, ELMS, Eurocup-3, Spanish F4) <span class="cite">[cite: 5]</span></td>
+                <td>Al Kamel "Track Limits"; Perugia TLVR (academic) <span class="cite">[cite: 5]</span></td>
+                <td>Paid service contract + specialist CCTV install, or research deployment <span class="cite">[cite: 5]</span></td>
+                <td>No <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Sim racing/e-sports <span class="cite">[cite: 5]</span></td>
+                <td>Native engine boundary checks <span class="cite">[cite: 5]</span></td>
+                <td>N/A <span class="cite">[cite: 5]</span></td>
+                <td>N/A not a real problem <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Karting/ club racing (timing only) <span class="cite">[cite: 5]</span></td>
+                <td>Clubspeed, MYLAPS, RaceFacer <span class="cite">[cite: 5]</span></td>
+                <td>Self-installed, but timing-only <span class="cite">[cite: 5]</span></td>
+                <td>Yes for timing, but none do track-limit detection <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td><strong>Karting/club racing track-limit detection specifically</strong> <span class="cite">[cite: 5]</span></td>
+                <td><strong>None found, self-deployable</strong> <span class="cite">[cite: 5]</span></td>
+                <td>- <span class="cite">[cite: 5]</span></td>
+                <td><strong>This is the open gap</strong> <span class="cite">[cite: 5]</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Section 4 -->
+    <h2>4. The Gap We Are Targeting <span class="cite">[cite: 5]</span></h2>
+    <p>Automated, camera-based track-limit detection is a proven idea - the FIA has validated it at the top of the sport, Al Kamel sells it commercially into semi-professional series, and an academic team has deployed a lightweight version into real race weekends. <span class="cite">[cite: 5]</span> We are not claiming to invent this category. <span class="cite">[cite: 5]</span></p>
+    <p>What we haven't found anywhere in our research is a version of it that a karting club, a regional series without a specialist contract, or a one-off track day can install themselves: one camera they already own, a boundary drawn once by a steward, and no vendor relationship in between. <span class="cite">[cite: 5]</span> The document that shaped our original pitch put it plainly - what hasn't been solved is deployment simplicity, and nothing lets a small venue "install themselves in an afternoon." <span class="cite">[cite: 5]</span> That sentence is now the literal design brief for Section 8. <span class="cite">[cite: 5]</span></p>
+    <p>TrackVerify's positioning: take the steward-assistance outcome that FIA/RaceWatch, Al Kamel, and the Perugia system all deliver, and prove how much of it survives being reduced to a single fixed camera, no dedicated positioning infrastructure, and a piece of software a small organizer runs on their own PC - no vendor, no contract, no install visit. <span class="cite">[cite: 5]</span></p>
+
+    <!-- Section 5 -->
+    <div class="page-break">
+        <h2>5. Our Solution - Product Overview <span class="cite">[cite: 5]</span></h2>
+        
+        <h3>5.1 What It Does <span class="cite">[cite: 5]</span></h3>
+        <p>TrackVerify ingests footage from a fixed camera covering a problem corner, detects and tracks vehicles, estimates whether a car's ground-contact point has crossed a calibrated boundary, and presents each flagged incident to a human steward as: <span class="cite">[cite: 5]</span></p>
+        <ul>
+            <li><strong>An evidence score</strong> - an explainable, weighted score (detection confidence × boundary penetration × temporal persistence × visibility), explicitly not a calibrated probability of violation. <span class="cite">[cite: 5]</span></li>
+            <li><strong>A boundary-overlay replay clip</strong> - the calibrated boundary line drawn on the footage, trimmed to a few seconds around the crossing, stored on the venue's own machine. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Optional timing-data corroboration</strong> - sector/lap-time anomalies from the venue's existing transponder system, used to help associate an incident with a car identity, not as direct spatial evidence. <span class="cite">[cite: 5]</span></li>
+        </ul>
+        <p>The system never issues an automatic penalty - it filters and prioritizes what a steward looks at, the same human-in-the-loop model every real-world deployment we researched also uses. <span class="cite">[cite: 5]</span></p>
+
+        <h3>5.2 An Honest Technical Correction: Bounding Boxes ≠ Wheels <span class="cite">[cite: 5]</span></h3>
+        <p>A standard YOLO detection gives a bounding box around the whole car - it does not localize the four tires, and the box can cross a boundary line while the tires stay inside it, or vice versa, depending on camera angle. <span class="cite">[cite: 5]</span> Following the Perugia system's approach, TrackVerify's MVP estimates a vehicle ground-contact point from the detection box and tests that point against the calibrated boundary. <span class="cite">[cite: 5]</span> It does not claim pixel-perfect wheel localization; segmentation/keypoint detection is a roadmap item (Section 12). <span class="cite">[cite: 5]</span></p>
+
+        <h3>5.3 How It Works (Pipeline) - updated for local-first <span class="cite">[cite: 5]</span></h3>
+<pre>
+Camera footage (per corner) <span class="cite">[cite: 5]</span>
+        ↓
+Frame extraction (ffmpeg) <span class="cite">[cite: 5]</span>
+        ↓
+One-time boundary calibration (steward draws the line/polygon once; test pass validates it before the session starts) <span class="cite">[cite: 5]</span>
+        ↓
+Vehicle detection & tracking (YOLOv8n + ByteTrack) - LOCAL <span class="cite">[cite: 5]</span>
+        ↓
+Ground-contact estimation (lower bbox corner, optional homography) <span class="cite">[cite: 5]</span>
+        ↓
+Boundary-crossing check + temporal persistence filter <span class="cite">[cite: 5]</span>
+        ↓
+Evidence scoring (confidence × penetration × persistence × visibility; optional timing-data cross-check for car identity) <span class="cite">[cite: 5]</span>
+        ↓
+Rolling-buffer clip written to the venue's chosen LOCAL evidence folder <span class="cite">[cite: 5]</span>
+        ↓
+Incident METADATA synced to Supabase (the clip itself never leaves the PC) <span class="cite">[cite: 5]</span>
+        ↓
+Local Steward Dashboard (near-real-time) -> review, confirm/dismiss/uncertain, export <span class="cite">[cite: 5]</span>
+</pre>
+
+        <h3>5.4 Key Differentiators (revised) <span class="cite">[cite: 5]</span></h3>
+        <ul>
+            <li><strong>Single-camera and single-machine deployment as the actual research question</strong> - not "nobody else does camera-based track limits," but "how much of that capability survives reducing dedicated multi-camera/CCTV infrastructure and cloud hosting to one camera and one PC a small venue already owns?" <span class="cite">[cite: 5]</span></li>
+            <li><strong>Evidence-first, not verdict-first</strong> - matches the human-in-the-loop philosophy every deployed system already uses. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Local-first, not cloud-dependent</strong> - the CV pipeline, storage, and dashboard all run without an internet connection; Supabase sync is an optional convenience layer on top, not a dependency underneath. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Zero-contract deployment</strong> - no CCTV integrator, no hosting bill, no specialist install visit. <span class="cite">[cite: 5]</span></li>
+        </ul>
+    </div>
+
+    <!-- Sections 6 & 7 -->
+    <div class="page-break">
+        <h2>6. Target Users & Personas <span class="cite">[cite: 5]</span></h2>
+        <table>
+            <tr>
+                <th>Persona <span class="cite">[cite: 5]</span></th>
+                <th>Who They Are <span class="cite">[cite: 5]</span></th>
+                <th>What They Need <span class="cite">[cite: 5]</span></th>
+            </tr>
+            <tr>
+                <td>Karting circuit operator <span class="cite">[cite: 5]</span></td>
+                <td>Runs a commercial or club karting venue <span class="cite">[cite: 5]</span></td>
+                <td>An affordable, self-installable way to add consistency to race days, without a specialist CCTV/integration contract <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Club racing series steward <span class="cite">[cite: 5]</span></td>
+                <td>Volunteer or semi-professional official <span class="cite">[cite: 5]</span></td>
+                <td>Faster, less subjective incident review; recorded evidence for disputes <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Regional/lower-formula series (e.g., Indian club racing) <span class="cite">[cite: 5]</span></td>
+                <td>Organizers of feeder-series racing in India <span class="cite">[cite: 5]</span></td>
+                <td>A lighter-weight step up from pure human officiating, short of a full Al Kamel-style contract <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Driving academies & motorsport schools <span class="cite">[cite: 5]</span></td>
+                <td>Train young/amateur drivers <span class="cite">[cite: 5]</span></td>
+                <td>An objective coaching tool - corner-by-corner track-compliance reports <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Race directors of one-off track days <span class="cite">[cite: 5]</span></td>
+                <td>Smaller, informal competitive events <span class="cite">[cite: 5]</span></td>
+                <td>Plug-and-play fairness tooling without hiring a large marshal team, and without an IT department to run a cloud stack <span class="cite">[cite: 5]</span></td>
+            </tr>
+        </table>
+        <p>The last point matters more than it did in our original draft: none of these personas has (or wants) a DevOps function. <span class="cite">[cite: 5]</span> A local application that "just runs" on a PC they already have is a better fit for who's actually going to operate this than a cloud dashboard someone has to keep paying for and patching. <span class="cite">[cite: 5]</span></p>
+
+        <h2>7. Why TrackVerify - Value Proposition <span class="cite">[cite: 5]</span></h2>
+        <ul>
+            <li><strong>A real, narrower gap</strong> - not "nobody has automated track limits," but "nobody offers a self-deployable, single-camera, single-PC version of it for venues without a specialist integrator." <span class="cite">[cite: 5]</span></li>
+            <li><strong>Proven concept, honestly sourced</strong> - the FIA, Al Kamel, and a 2026 deployed academic system have all validated the core idea. <span class="cite">[cite: 5]</span> Our contribution is deployment simplicity, not detection novelty. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Deployment simplicity as the actual product, not a slogan.</strong> <span class="cite">[cite: 5]</span> Every existing automated option is enterprise-only: the FIA's system is built specifically for one series; Al Kamel's requires dedicated CCTV cameras, a specialist integrator, and an ongoing paid service contract. <span class="cite">[cite: 5]</span> TrackVerify's answer is a repository a venue clones, a free Supabase project, a camera they already own (or a low-cost USB webcam / existing IP camera), and one double-click (start.bat). <span class="cite">[cite: 5]</span> The contrast isn't "better AI than the FIA" - it's "a B2B contract with a Barcelona-based integrator" versus "software you run yourself the same afternoon." <span class="cite">[cite: 5]</span></li>
+            <li><strong>Data ownership as a value proposition.</strong> <span class="cite">[cite: 5]</span> Video and evidence clips never leave the venue's own hardware - Supabase holds only structured metadata. <span class="cite">[cite: 5]</span> That's a privacy and liability benefit that a third-party CCTV-integrator contract doesn't inherently offer. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Builds on infrastructure venues already have</strong> - a camera and, optionally, existing transponder timing data - not a hardware sale. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Honest about its limits</strong> - positioned explicitly as a steward's assistant, which is both the ethically correct framing and the one actually achievable within a single-camera constraint. <span class="cite">[cite: 5]</span></li>
+        </ul>
+
+        <h3>7.1 Competitive Landscape (verified) <span class="cite">[cite: 5]</span></h3>
+        <table>
+            <tr>
+                <th><span class="cite">[cite: 5]</span></th>
+                <th>FIA / RaceWatch (ECAT) <span class="cite">[cite: 5]</span></th>
+                <th>Al Kamel Track Limits <span class="cite">[cite: 5]</span></th>
+                <th>Perugia TLVR (academic) <span class="cite">[cite: 5]</span></th>
+                <th>TrackVerify <span class="cite">[cite: 5]</span></th>
+            </tr>
+            <tr>
+                <td>Track-limit automation <span class="cite">[cite: 5]</span></td>
+                <td>Yes <span class="cite">[cite: 5]</span></td>
+                <td>Yes <span class="cite">[cite: 5]</span></td>
+                <td>Yes <span class="cite">[cite: 5]</span></td>
+                <td>Target <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Runs on a cloud service you must host/pay for <span class="cite">[cite: 5]</span></td>
+                <td>N/A (built-in) <span class="cite">[cite: 5]</span></td>
+                <td>N/A (fully managed) <span class="cite">[cite: 5]</span></td>
+                <td>N/A (research infra) <span class="cite">[cite: 5]</span></td>
+                <td>No - local app; Supabase used for metadata sync only <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Video/evidence leaves the venue's own hardware <span class="cite">[cite: 5]</span></td>
+                <td>N/A <span class="cite">[cite: 5]</span></td>
+                <td>Yes (vendor-managed) <span class="cite">[cite: 5]</span></td>
+                <td>Yes (research system) <span class="cite">[cite: 5]</span></td>
+                <td>Never <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Self-deployable by a small venue <span class="cite">[cite: 5]</span></td>
+                <td>No <span class="cite">[cite: 5]</span></td>
+                <td>No (specialist service) <span class="cite">[cite: 5]</span></td>
+                <td>No (research deployment) <span class="cite">[cite: 5]</span></td>
+                <td>Target <span class="cite">[cite: 5]</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Section 8 -->
+    <div class="page-break">
+        <h2>8. System Architecture <span class="cite">[cite: 5]</span></h2>
+        <p>TrackVerify is a local desktop application. <span class="cite">[cite: 5]</span> Supabase is used strictly for cloud database synchronization of metadata. <span class="cite">[cite: 5]</span> Video, AI/CV processing, recordings, evidence clips, configuration, and the application runtime all stay on the venue's own PC. <span class="cite">[cite: 5]</span></p>
+        <p><strong>No video clips are uploaded to Supabase. Ever.</strong> <span class="cite">[cite: 5]</span></p>
+
+<pre>
+INTERNET
+   │
+   │ HTTPS
+   ▼
+SUPABASE
+PostgreSQL
+Auth (optional)
+Realtime
+NO VIDEO/CLIPS -> metadata only <span class="cite">[cite: 5]</span>
+   │
+   │
+USER'S PC
+   │
+Frontend (Next.js) <-> Local FastAPI Backend <span class="cite">[cite: 5]</span>
+                        │
+                        ▼
+                    CV ENGINE
+            OpenCV | FFmpeg | YOLO | ByteTrack | Geometry | Scoring <span class="cite">[cite: 5]</span>
+                        │
+       ┌────────────────┼────────────────┐
+       ▼                ▼                ▼
+      MP4              USB              RTSP <span class="cite">[cite: 5]</span>
+                        │
+                    LOCAL STORAGE
+        videos/ | evidence/ | models/ | config/ | logs/
+              SQLite (data/trackverify.db) <span class="cite">[cite: 5]</span>
+</pre>
+
+        <p><strong>Supabase gets:</strong> track, venue, camera configuration, calibration, sessions, incident metadata, evidence metadata, steward decisions, application settings. <span class="cite">[cite: 5]</span></p>
+        <p><strong>Supabase does NOT get:</strong> original videos, live camera streams, evidence clips, frames, YOLO output images, raw CV data. <span class="cite">[cite: 5]</span></p>
+
+        <h3>8.1 TrackVerify Local Manager <span class="cite">[cite: 5]</span></h3>
+<pre>
+TrackVerify Manager
+         │
+  ┌──────┼──────┐
+  ▼      ▼      ▼
+Camera   CV    Sync
+Manager Manager Manager
+  │      │      │
+  ▼      ▼      ▼
+Cam 1/2 Worker 1/2 Supabase <span class="cite">[cite: 5]</span>
+</pre>
+        <p>Each monitoring zone (e.g., "Turn 4") runs its own camera + CV worker. <span class="cite">[cite: 5]</span> One camera crashing does not bring down the others - a track is now modeled as a collection of monitoring zones, not a single camera, which is what lets a venue start with one camera and scale to multiple corners later without a redesign. <span class="cite">[cite: 5]</span></p>
+
+        <h3>8.2 Local Storage & Evidence Ownership <span class="cite">[cite: 5]</span></h3>
+        <p>The venue chooses where evidence clips are saved - a local folder, a second internal drive, or an external drive with optional auto-organized subfolders per session and per zone. <span class="cite">[cite: 5]</span> Supabase stores only a relative path plus incident metadata - never an absolute path or the file itself - so the database stays portable if the venue changes drives or migrates machines. <span class="cite">[cite: 5]</span></p>
+
+        <h3>8.3 Rolling Evidence Buffer <span class="cite">[cite: 5]</span></h3>
+        <p>TrackVerify maintains a continuous rolling buffer and, on an event, writes out roughly five seconds before, the event itself, and five seconds after as the final clip - straight to the user's selected folder, never to Supabase. <span class="cite">[cite: 5]</span></p>
+
+        <h3>8.4 Offline-Capable Operation <span class="cite">[cite: 5]</span></h3>
+        <p>If a venue's internet drops, everything except Supabase sync keeps working. <span class="cite">[cite: 5]</span> The local database marks unsynced records SYNC_PENDING; when connectivity returns, the Sync Manager pushes the queue to Supabase automatically. <span class="cite">[cite: 5]</span> The result is offline-capable local operation with optional cloud synchronization. <span class="cite">[cite: 5]</span></p>
+    </div>
+
+    <!-- Section 9 -->
+    <div class="page-break">
+        <h2>9. Technology Stack <span class="cite">[cite: 5]</span></h2>
+        <p>Every component below is free or open-source, and the CV pipeline requires no paid cloud compute at all - inference runs on the venue's own PC. <span class="cite">[cite: 5]</span></p>
+        <table>
+            <tr>
+                <th>Layer <span class="cite">[cite: 5]</span></th>
+                <th>Technology <span class="cite">[cite: 5]</span></th>
+                <th>Notes <span class="cite">[cite: 5]</span></th>
+            </tr>
+            <tr>
+                <td>Frontend <span class="cite">[cite: 5]</span></td>
+                <td>Next.js + React + TypeScript <span class="cite">[cite: 5]</span></td>
+                <td>Runs locally, served to localhost by the app itself <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Backend <span class="cite">[cite: 5]</span></td>
+                <td>FastAPI (Python) <span class="cite">[cite: 5]</span></td>
+                <td>Runs locally - this is the backend; no cloud API server <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Object detection <span class="cite">[cite: 5]</span></td>
+                <td>YOLOv8n (Ultralytics) <span class="cite">[cite: 5]</span></td>
+                <td>Smallest variant, CPU-feasible on a typical venue PC <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Local database <span class="cite">[cite: 5]</span></td>
+                <td>SQLite <span class="cite">[cite: 5]</span></td>
+                <td>current session, camera state, incidents, sync queue, settings <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Cloud database <span class="cite">[cite: 5]</span></td>
+                <td>Supabase Postgres <span class="cite">[cite: 5]</span></td>
+                <td>Metadata only - venues, tracks, zones, cameras, calibrations, sessions, incidents, steward decisions <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Cloud storage <span class="cite">[cite: 5]</span></td>
+                <td>Not used <span class="cite">[cite: 5]</span></td>
+                <td>Evidence clips never touch Supabase Storage - architecture constraints removed since no video is stored there <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Packaging/entry point <span class="cite">[cite: 5]</span></td>
+                <td>start.bat / setup.bat <span class="cite">[cite: 5]</span></td>
+                <td>Single double-click launch: environment check -> Supabase connection test -> start FastAPI -> start frontend <span class="cite">[cite: 5]</span></td>
+            </tr>
+        </table>
+        <p><strong>What this changes about our earlier free-tier engineering:</strong> None of the previous cloud constraints (Vercel limits, Render CPU ceilings) apply anymore, because video never transits any of those services - it stays on the venue's PC from capture to storage. <span class="cite">[cite: 5]</span></p>
+        <p><strong>Licensing note (unchanged):</strong> Ultralytics YOLOv8/YOLO11 ship under AGPL-3.0 - free for an open-source student project like this one, provided the project is open-sourced under compatible terms. <span class="cite">[cite: 5]</span></p>
+        <p><strong>Cost honesty, restated:</strong> local-first removes hosting/subscription cost entirely. <span class="cite">[cite: 5]</span> It does not remove hardware cost: a venue still needs a camera, a PC capable of running YOLOv8n, a mount, and power. <span class="cite">[cite: 5]</span></p>
+    </div>
+
+    <!-- Remaining Sections -->
+    <div class="page-break">
+        <h2>10. Core Features <span class="cite">[cite: 5]</span></h2>
+        <ul>
+            <li><strong>Local Setup Wizard & System Check</strong> - on first launch, TrackVerify checks Python, YOLO model, FFmpeg, and Supabase connection, surfacing a friendly "connection failed" instead of a raw stack trace. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Monitoring Zones</strong> - a track is a collection of zones (e.g., Turn 1, Turn 4), each with its own camera and worker. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Boundary calibration wizard</strong> - steward selects boundary, marks ground-reference points, and validates with a test pass. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Evidence Storage Location Picker</strong> - the venue chooses any local or external folder for evidence clips. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Rolling Evidence Buffer</strong> - clips capture the lead-up, the event, and the aftermath. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Evidence scoring</strong> - an explainable, weighted score presented as a triage ranking, not a calibrated probability. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Offline-Capable Operation</strong> - keeps working with no internet; Supabase sync queues automatically. <span class="cite">[cite: 5]</span></li>
+            <li><strong>Single-entry-point launch</strong> - start.bat (no manually typed terminal commands). <span class="cite">[cite: 5]</span></li>
+        </ul>
+
+        <h2>11. Hackathon Build Plan (24-Hour Scope) <span class="cite">[cite: 5]</span></h2>
+        <table>
+            <tr>
+                <th>Time <span class="cite">[cite: 5]</span></th>
+                <th>Milestone <span class="cite">[cite: 5]</span></th>
+            </tr>
+            <tr>
+                <td>Hours 0-5 <span class="cite">[cite: 5]</span></td>
+                <td>Repo setup incl. start.bat skeleton; pretrained YOLOv8n local running; Boundary calibration tool <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Hours 5-12 <span class="cite">[cite: 5]</span></td>
+                <td>Detection + tracking refinement; Temporal persistence filtering + evidence-scoring logic <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Hours 12-18 <span class="cite">[cite: 5]</span></td>
+                <td>Clip generation writing to local folder; SQLite schema + local FastAPI; Supabase metadata schema + Sync Manager <span class="cite">[cite: 5]</span></td>
+            </tr>
+            <tr>
+                <td>Hours 18-24 <span class="cite">[cite: 5]</span></td>
+                <td>Local Next.js dashboard; End-to-end start.bat rehearsal on a clean machine; demo scenarios <span class="cite">[cite: 5]</span></td>
+            </tr>
+        </table>
+        <p><strong>Demo data plan:</strong> Because the entire pipeline is local, the demo no longer depends on venue Wi-Fi or a cold cloud instance at all - a meaningfully simpler demo story than our original design's "local fallback vs. cloud deployment" split. <span class="cite">[cite: 5]</span></p>
+
+        <h2>14. Innovation Highlights <span class="cite">[cite: 5]</span></h2>
+        <p><strong>Deployment/product novelty - the real claim, now literally true rather than aspirational.</strong> <span class="cite">[cite: 5]</span> Earlier drafts described TrackVerify as "self-hostable" in the abstract, while still depending on cloud storage. <span class="cite">[cite: 5]</span> This version makes that claim concrete: start.bat is the actual artifact that lets a venue install the whole system themselves, with no vendor, no contract, and no video ever leaving their own machine. <span class="cite">[cite: 5]</span> We are explicitly not claiming the underlying track-limit-detection idea is new - the FIA, Al Kamel, and the Perugia team got there first. <span class="cite">[cite: 5]</span> Our reframing: the hard technical problem has already been solved; the deployment problem hadn't, and this architecture is our answer to it. <span class="cite">[cite: 5]</span></p>
+    </div>
+
+</body>
+</html>

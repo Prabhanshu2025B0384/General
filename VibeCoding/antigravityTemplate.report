@@ -1,0 +1,849 @@
+ANTIGRAVITY PROMPT TEMPLATE LIBRARY
+====================================
+
+Project-agnostic copy/paste templates for Google Antigravity.
+
+Use the smallest template that adequately describes the task. Do not paste
+the entire library into every prompt.
+
+------------------------------------------------------------
+1. SIMPLE CODE CHANGE
+------------------------------------------------------------
+
+Goal:
+[exact change]
+
+Context:
+[only relevant context]
+
+Constraints:
+- [constraint]
+- [constraint]
+
+Acceptance criteria:
+- [observable result]
+- [observable result]
+
+Verification:
+- Run [command].
+- Run [command].
+
+Do not modify unrelated code.
+Do not claim completion until verification is complete.
+
+
+------------------------------------------------------------
+2. COMPLEX FEATURE
+------------------------------------------------------------
+
+/plan
+
+Goal:
+[feature]
+
+Context:
+[existing behavior]
+
+Requirements:
+1. ...
+2. ...
+3. ...
+
+Constraints:
+- Preserve ...
+- Do not modify ...
+- Reuse existing ...
+
+Before planning:
+- inspect relevant architecture
+- identify existing patterns
+- identify affected files
+- identify dependencies
+- identify edge cases
+
+Implementation:
+After the plan is coherent, implement it.
+
+Verification:
+- focused tests
+- integration tests
+- build
+- lint/format
+- final diff review
+
+Completion:
+Report implemented, verified, and unresolved items separately.
+
+
+------------------------------------------------------------
+3. READ-ONLY REPOSITORY EXPLORATION
+------------------------------------------------------------
+
+Do not modify files yet.
+
+Explore how [system/feature] currently works.
+
+Inspect:
+- entry points
+- relevant modules
+- data flow
+- dependencies
+- configuration
+- tests
+- documentation
+- existing patterns
+
+Return:
+1. current architecture
+2. relevant files
+3. execution/data flow
+4. extension points
+5. risks
+6. recommended implementation location
+
+Do not make assumptions that can be verified from the repository.
+
+
+------------------------------------------------------------
+4. BUG INVESTIGATION
+------------------------------------------------------------
+
+Investigate:
+[bug]
+
+Phase 1 — Reproduce
+Do not modify code.
+Reproduce the failure and capture the exact behavior.
+
+Phase 2 — Trace
+Trace the relevant execution path.
+
+Phase 3 — Root cause
+Determine the actual root cause rather than patching the symptom.
+
+Report:
+- root cause
+- affected files
+- why the failure occurs
+- relevant edge cases
+- why existing tests did/didn't detect it
+
+Do not implement until the root cause is understood.
+
+
+------------------------------------------------------------
+5. BUG FIX AFTER INVESTIGATION
+------------------------------------------------------------
+
+Using the root-cause findings:
+
+Implement the smallest correct fix.
+
+Requirements:
+- preserve existing behavior outside the bug
+- add a regression test
+- do not perform unrelated refactoring
+
+Verification:
+1. regression test
+2. focused test suite
+3. broader relevant tests
+4. build/lint
+5. final diff review
+
+If verification fails, diagnose and iterate.
+
+
+------------------------------------------------------------
+6. REFACTOR
+------------------------------------------------------------
+
+Refactor:
+[target]
+
+Goal:
+[desired architectural/maintainability improvement]
+
+Preserve:
+- public behavior
+- API compatibility
+- data compatibility
+- existing functionality
+
+Before changes:
+- inspect all consumers
+- inspect tests
+- inspect related modules
+- identify coupling
+
+Constraints:
+- do not mix unrelated cleanup
+- reuse existing project conventions
+- avoid unnecessary dependencies
+
+Verify behavior before and after the refactor.
+
+
+------------------------------------------------------------
+7. DATABASE MIGRATION
+------------------------------------------------------------
+
+/plan
+
+Migration goal:
+[change]
+
+First inspect:
+- current schema
+- ORM/entities
+- queries
+- indexes
+- foreign keys
+- application dependencies
+- tests
+- migration tooling
+
+Identify:
+- data-loss risks
+- locking risks
+- compatibility risks
+- rollback/recovery strategy
+
+Constraints:
+- preserve existing data unless explicitly instructed otherwise
+- do not silently drop tables/columns
+- maintain application compatibility
+
+Implement only after the migration plan is reviewed.
+
+Verification:
+- migration on representative schema/data
+- application tests
+- rollback/recovery validation where applicable
+
+
+------------------------------------------------------------
+8. API CHANGE
+------------------------------------------------------------
+
+Change:
+[API behavior]
+
+Before implementation inspect:
+- controller/route
+- request DTO
+- response DTO
+- validation
+- service
+- persistence
+- clients
+- tests
+- API documentation
+
+Preserve backward compatibility unless explicitly authorized to break it.
+
+Acceptance criteria:
+- ...
+- ...
+
+Verify:
+- success cases
+- validation failures
+- error responses
+- compatibility
+- integration tests
+
+
+------------------------------------------------------------
+9. FRONTEND/UI BUG
+------------------------------------------------------------
+
+Use the attached screenshot/video as evidence of the observed issue.
+
+Do not redesign the page.
+
+First:
+- reproduce the issue
+- identify the layout/style/component causing it
+- inspect responsive behavior
+
+Fix:
+- only the relevant UI/layout behavior
+- preserve existing design system
+- preserve unaffected viewports
+
+Verify at:
+- [viewport]
+- [viewport]
+- [viewport]
+
+Then inspect the final diff for unrelated styling changes.
+
+
+------------------------------------------------------------
+10. FRONTEND FEATURE
+------------------------------------------------------------
+
+Implement:
+[UI feature]
+
+Existing design system:
+[describe or reference project rules]
+
+Before implementation:
+- inspect existing components
+- identify reusable patterns
+- inspect responsive conventions
+- inspect state/data flow
+
+Requirements:
+- ...
+- ...
+
+Responsive requirements:
+- mobile: ...
+- tablet: ...
+- desktop: ...
+
+Acceptance criteria:
+- ...
+
+Verification:
+- render affected states
+- test interaction
+- test responsive breakpoints
+- run frontend tests/build
+
+
+------------------------------------------------------------
+11. PERFORMANCE INVESTIGATION
+------------------------------------------------------------
+
+Investigate:
+[performance problem]
+
+Do not optimize by intuition.
+
+First establish:
+- baseline
+- measurement method
+- bottleneck
+- relevant workload
+
+Then:
+1. identify root cause
+2. propose alternatives
+3. select a minimally invasive optimization
+4. implement
+5. benchmark again
+
+Report:
+- baseline
+- change
+- measured result
+- trade-offs
+- remaining bottlenecks
+
+
+------------------------------------------------------------
+12. SECURITY AUDIT
+------------------------------------------------------------
+
+Perform a security review of:
+[target]
+
+Do not immediately modify code.
+
+Inspect:
+- trust boundaries
+- authentication
+- authorization
+- input validation
+- secrets
+- session/token handling
+- data exposure
+- logging
+- dependencies
+- injection risks
+- access control
+- error handling
+
+For every finding:
+- severity
+- location
+- evidence
+- attack scenario
+- impact
+- remediation
+
+After approval, implement fixes and add negative/regression tests.
+
+
+------------------------------------------------------------
+13. CODE REVIEW
+------------------------------------------------------------
+
+Review:
+[target]
+
+Do not rewrite immediately.
+
+Check:
+- correctness
+- architecture
+- maintainability
+- security
+- performance
+- error handling
+- edge cases
+- test coverage
+- API compatibility
+- unnecessary complexity
+
+For every real issue:
+- severity
+- location
+- evidence
+- impact
+- suggested fix
+
+Do not invent issues simply to make the review longer.
+
+
+------------------------------------------------------------
+14. DEPENDENCY ADDITION
+------------------------------------------------------------
+
+I need functionality:
+[functionality]
+
+Before adding a dependency:
+1. search the repository for an existing solution;
+2. inspect existing dependencies;
+3. determine whether standard-library/project capabilities are sufficient.
+
+If a new dependency is necessary, report:
+- why
+- alternatives considered
+- compatibility
+- maintenance implications
+- security considerations
+
+Then add the smallest appropriate dependency.
+
+
+------------------------------------------------------------
+15. RESEARCH
+------------------------------------------------------------
+
+Research:
+[topic]
+
+Research questions:
+1. ...
+2. ...
+3. ...
+
+Search strategy:
+First decompose the topic into query families.
+
+Source priority:
+1. official/primary sources
+2. original research papers
+3. standards/government sources
+4. high-quality secondary sources
+
+For every important claim:
+- provide source
+- verify actual source
+- record date/version where relevant
+- distinguish evidence from inference
+
+Never invent:
+- papers
+- authors
+- DOI
+- URLs
+- quotations
+- benchmark values
+
+Output:
+- executive summary
+- methodology
+- findings
+- evidence matrix
+- limitations
+- recommendations
+- source register
+
+Finish with a citation audit.
+
+
+------------------------------------------------------------
+16. RESEARCH PAPER REVIEW
+------------------------------------------------------------
+
+Review this paper:
+[paper/link]
+
+Extract:
+- research question
+- methodology
+- dataset/sample
+- experimental setup
+- baseline
+- metrics
+- key results
+- limitations
+- threats to validity
+- relevance to [context]
+
+Do not infer claims beyond what the paper supports.
+
+Return a concise evidence summary plus bibliographic metadata.
+
+
+------------------------------------------------------------
+17. OFFICIAL DOCUMENTATION REVIEW
+------------------------------------------------------------
+
+Research the official documentation for:
+[technology/product]
+Version:
+[version]
+
+Find:
+- official documentation
+- API reference
+- configuration
+- migration notes
+- security guidance
+- compatibility constraints
+- relevant examples
+
+Prefer the exact target version.
+
+For every important claim record:
+- official URL
+- page/section
+- version
+- date
+- implication
+
+Do not use third-party claims when the official documentation answers the
+question directly.
+
+
+------------------------------------------------------------
+18. TECHNOLOGY COMPARISON
+------------------------------------------------------------
+
+Compare:
+[A]
+[B]
+[C]
+
+Dimensions:
+- capability
+- performance
+- complexity
+- scalability
+- security
+- cost
+- ecosystem
+- documentation
+- maintenance
+- compatibility
+
+For every material claim provide evidence.
+
+Do not produce an arbitrary overall score.
+Explain trade-offs in context.
+
+
+------------------------------------------------------------
+19. ARCHITECTURE DESIGN
+------------------------------------------------------------
+
+/plan
+
+Design:
+[system/change]
+
+Requirements:
+- ...
+- ...
+
+Constraints:
+- ...
+- ...
+
+First inspect the existing architecture.
+
+Then provide:
+1. current-state understanding
+2. requirements
+3. candidate approaches
+4. trade-offs
+5. selected approach and why
+6. component boundaries
+7. data flow
+8. failure modes
+9. security considerations
+10. testing strategy
+11. migration strategy
+12. implementation plan
+
+Do not implement until the architecture is coherent.
+
+
+------------------------------------------------------------
+20. IMPLEMENTATION FROM AN APPROVED PLAN
+------------------------------------------------------------
+
+Implement the approved plan:
+[plan/artifact/reference]
+
+Before editing:
+- reread the relevant implementation
+- verify that the plan still matches the current repository
+
+Rules:
+- follow the plan
+- if reality differs materially from the plan, stop and reconcile
+- do not silently redesign the architecture
+- do not perform unrelated cleanup
+
+After implementation:
+- run verification
+- inspect final diff
+- report deviations from the plan
+
+
+------------------------------------------------------------
+21. CONTEXT REFRESH
+------------------------------------------------------------
+
+Pause implementation.
+
+Re-read:
+- project rules
+- relevant architecture documents
+- current source files
+- current tests
+- current implementation state
+
+Summarize:
+1. original requirement
+2. completed work
+3. current implementation
+4. remaining work
+5. known issues
+6. deviations from plan
+
+Do not modify files yet.
+
+
+------------------------------------------------------------
+22. SESSION HANDOFF
+------------------------------------------------------------
+
+Continue work on:
+[task]
+
+Current state:
+[...]
+
+Completed:
+[...]
+
+Remaining:
+[...]
+
+Known issues:
+[...]
+
+Authoritative files:
+[...]
+
+Before making changes:
+- inspect the current repository
+- inspect the authoritative documents
+- verify that the stated current state is still accurate
+
+Do not assume that the handoff description is more authoritative than the
+actual repository.
+
+
+------------------------------------------------------------
+23. FINAL VERIFICATION
+------------------------------------------------------------
+
+Perform a final audit of the completed task.
+
+Check:
+- original requirements
+- acceptance criteria
+- changed files
+- tests
+- build
+- formatting/lint
+- error handling
+- edge cases
+- security
+- performance
+- API compatibility
+- documentation
+- accidental changes
+
+Compare implementation against requirements.
+
+Do not claim completion unless the verification supports it.
+
+Report:
+- verified
+- not verified
+- blocked
+- pre-existing failures
+- remaining risks
+
+
+------------------------------------------------------------
+24. DIFF HYGIENE
+------------------------------------------------------------
+
+Review the final git diff.
+
+Remove:
+- debugging statements
+- temporary files
+- unrelated formatting
+- unused imports
+- dead code
+- accidental changes
+
+For every modified file, state why it changed.
+
+Do not modify unrelated files merely to make the diff look cleaner.
+
+
+------------------------------------------------------------
+25. MINIMAL CHANGE
+------------------------------------------------------------
+
+Solve:
+[problem]
+
+Prefer the smallest correct change.
+
+Before changing architecture or adding dependencies:
+- inspect existing patterns
+- search for reusable implementations
+- determine whether a simpler solution exists
+
+If a larger change is genuinely required:
+explain why before expanding scope.
+
+
+------------------------------------------------------------
+26. HIGH-RISK CHANGE
+------------------------------------------------------------
+
+For the first phase, operate read-only.
+
+Inspect:
+- current implementation
+- dependencies
+- data flow
+- security boundaries
+- tests
+- configuration
+
+Return:
+- findings
+- risks
+- affected files
+- options
+- proposed plan
+
+Do not modify state until the plan is coherent and approved.
+
+
+------------------------------------------------------------
+27. PRE-EXISTING FAILURE BASELINE
+------------------------------------------------------------
+
+Before modifying code, run the relevant verification commands where practical.
+
+Record:
+- existing failures
+- warnings
+- environment problems
+
+After changes:
+compare the results with the baseline.
+
+Do not attribute pre-existing failures to the current implementation.
+
+
+------------------------------------------------------------
+28. NO-DRIFT INSTRUCTION
+------------------------------------------------------------
+
+Stay within the stated objective.
+
+You may expand the inspection scope when required to understand dependencies.
+
+You may modify additional files only when required by the implementation.
+
+Do not:
+- perform unrelated refactors
+- upgrade dependencies without authorization
+- redesign unrelated modules
+- change project conventions
+- "clean up" unrelated code
+
+If the task reveals a larger architectural problem, report it separately.
+
+
+------------------------------------------------------------
+29. ASSUMPTION CHECK
+------------------------------------------------------------
+
+Before implementation, list assumptions that materially affect the design.
+
+For each assumption:
+- explain why it is needed
+- identify what would change if it were false
+
+Do not silently resolve important ambiguity.
+
+
+------------------------------------------------------------
+30. FINAL COMPLETION MESSAGE
+------------------------------------------------------------
+
+When finished, report:
+
+Implemented:
+- ...
+
+Verified:
+- ...
+
+Tests/checks run:
+- ...
+
+Files changed:
+- ...
+
+Known pre-existing failures:
+- ...
+
+Known limitations:
+- ...
+
+Remaining work:
+- ...
+
+Do not use "done" as a substitute for verification.
